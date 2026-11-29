@@ -400,25 +400,108 @@ CREATE TABLE `pg_portal_cmd` (
   PRIMARY KEY (`pg_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=0 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci
 
+CREATE TABLE `rti_office` (
+  `ro_id` int(10) NOT NULL AUTO_INCREMENT,
+  `ro_name` varchar(100) NOT NULL,
+  `ro_name_mr` varchar(100) NOT NULL,
+  `ro_email` varchar(100) NOT NULL,
+  `ro_dist_id` int(10) NOT NULL,
+  `ro_state_id` int(10) NOT NULL,
+  `ro_createdby` int(10) NOT NULL,
+  `ro_status` enum('active','inactive') NOT NULL DEFAULT 'active',
+  `ro_createdon` timestamp NOT NULL DEFAULT current_timestamp(),
+  `ro_modifiedon` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`ro_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci
+
+
+CREATE TABLE `rti_cmd` (
+  `rc_id` int(10) NOT NULL AUTO_INCREMENT,
+  `rc_state` int(10) NOT NULL,
+  `rc_dist` int(10) NOT NULL,
+  `rc_on_id` int(10) NOT NULL,
+  `rc_rec_last_month` int(10) NOT NULL,
+  `rc_op_last_month` int(10) NOT NULL,
+  `rc_pro_last_month` int(10) NOT NULL,
+  `rc_den_last_month` int(10) NOT NULL,
+  `rc_pend` int(10) NOT NULL,
+  `rc_den_reason` varchar(100) NOT NULL,
+  `rc_amt_rec_last_month` int(10) NOT NULL,
+  `rc_reg_date` date NOT NULL DEFAULT current_timestamp(),
+  `rc_createdby` int(10) NOT NULL,
+  `rc_status` enum('active','inactive') NOT NULL DEFAULT 'active',
+  `rc_createdon` timestamp NOT NULL DEFAULT current_timestamp(),
+  `rc_modifiedon` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`rc_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=0 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci
+
 
 CREATE TABLE `itsso_cmd` (
   `it_id` int(10) NOT NULL AUTO_INCREMENT,
   `it_state` int(10) NOT NULL,
   `it_dist` int(10) NOT NULL,
   `it_ps` int(10) NOT NULL,
-  `it_rec_last_month` int(10) NOT NULL,
-  `it_pend` int(10) NOT NULL,
-  `it_total_rec_till_last_month` int(10) NOT NULL,
-  `it_total_op_till_last_month` int(10) NOT NULL,
-  `it_pend_last_ft` int(10) NOT NULL,
-  `it_pend_last_month` int(10) NOT NULL,
-  `it_per_last_month` int(10) NOT NULL,
-  `it_rec_cur_month` int(10) NOT NULL,
-  `it_op_cur_month` int(10) NOT NULL,
+  `it_total_fir` int(10) NOT NULL,
+  `it_cs_fir_compl_investigation` int(10) NOT NULL,
+  `it_cs_fir_filled_within_timeline` int(10) NOT NULL,
+  `it_cs_fir_filled_beyond_timeline` int(10) NOT NULL,
+  `it_fir_within_inves_timeline` int(10) NOT NULL,
+  `it_fir_beyond_inves_timeline` int(10) DEFAULT NULL,
+  `it_fir_filled_within_timeline` int(10) NOT NULL,
+  `it_cs_fir_pend` int(10) NOT NULL,
+  `it_total_cs_fir_filled` int(10) NOT NULL,
+  `it_inves_dispo_rate` int(10) NOT NULL,
+  `it_inves_compli_rate` int(10) NOT NULL,
   `it_reg_date` date NOT NULL DEFAULT current_timestamp(),
   `it_createdby` int(10) NOT NULL,
   `it_status` enum('active','inactive') NOT NULL DEFAULT 'active',
   `it_createdon` timestamp NOT NULL DEFAULT current_timestamp(),
   `it_modifiedon` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`cv_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci
+  PRIMARY KEY (`it_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=0 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci
+
+
+CREATE TABLE `probable_event_cmd` (
+  `pe_id` int(10) NOT NULL AUTO_INCREMENT,
+  `pe_state` int(10) NOT NULL,
+  `pe_dist` int(10) NOT NULL,
+  `pe_ps` int(10) NOT NULL,
+  `pe_leader` varchar(100) NOT NULL,
+  `pe_strike_type` varchar(100) NOT NULL,
+  `pe_expected_population` varchar(100) NOT NULL,
+  `pe_timeline_interval` varchar(100) NOT NULL,
+  `pe_permission` varchar(100) NOT NULL,
+  `pe_reg_date` date NOT NULL DEFAULT current_timestamp(),
+  `pe_createdby` int(10) NOT NULL,
+  `pe_status` enum('active','inactive') NOT NULL DEFAULT 'active',
+  `pe_createdon` timestamp NOT NULL DEFAULT current_timestamp(),
+  `pe_modifiedon` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`pe_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=0 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci
+
+
+CREATE TABLE `crime_statistic_cmd` (
+  `cs_id` int(10) NOT NULL AUTO_INCREMENT,
+  `cs_state` int(10) NOT NULL,
+  `cs_dist` int(10) NOT NULL,
+  `cs_ps` int(10) NOT NULL,
+  `cs_part1` int(10) NOT NULL,
+  `cs_part2` int(10) NOT NULL,
+  `cs_part3` int(10) NOT NULL,
+  `cs_hmnc` int(10) NOT NULL,
+  `cs_death` int(10) NOT NULL,
+  `cs_missing` int(10) NOT NULL,
+  `cs_weapon_act` int(10) NOT NULL,
+  `cs_injuries` int(10) NOT NULL,
+  `cs_burglary` int(10) NOT NULL,
+  `cs_vehicle_theft` int(10) NOT NULL,  
+  `cs_fetal` int(10) NOT NULL,  
+  `cs_reg_date` date NOT NULL DEFAULT current_timestamp(),
+  `cs_createdby` int(10) NOT NULL,
+  `cs_status` enum('active','inactive') NOT NULL DEFAULT 'active',
+  `cs_createdon` timestamp NOT NULL DEFAULT current_timestamp(),
+  `cs_modifiedon` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`cs_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=0 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci
+
+cp.solapur@maha

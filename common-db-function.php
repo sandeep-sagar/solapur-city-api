@@ -41,6 +41,11 @@ class commonDbFunction {
     private $sOnCMD = 'office_name_cmd';
     private $sAsRecordCMD = 'apale_sarkar_complaint_cmd';
     private $sPgRecordCMD = 'pg_portal_cmd';
+    private $sRtiOfficeCMD = 'rti_office';
+    private $sRtiCMD = 'rti_cmd';
+    private $sItSSOCMD = 'itsso_cmd';
+    private $sProbableEventCMD = 'probable_event_cmd';
+    private $sCrimeStatisticCMD = 'crime_statistic_cmd';
 
     private $sCategory = 'category';
     private $sPayment = 'payment';
@@ -108,7 +113,7 @@ class commonDbFunction {
     public function getState() {
         $sSqlWhere = '';
         $aResult = array();
-        $sSqlSelect = 'SELECT state_id, state_name, state_createdby, state_status, state_createdon, state_modifiedon FROM ' . $this->sState .  " WHERE state_status = 'active' ORDER BY state_name asc";
+        $sSqlSelect = 'SELECT state_id, state_name, state_name_mr, state_createdby, state_status, state_createdon, state_modifiedon FROM ' . $this->sState .  " WHERE state_status = 'active' ORDER BY state_name asc";
         $aResult = $this->selectQuery($sSqlSelect);
         return $aResult;
     }
@@ -116,7 +121,7 @@ class commonDbFunction {
     public function getDistrict($sStateID) {
         $sSqlWhere = '';
         $aResult = array();
-        $sSqlSelect = 'SELECT dist_id, dist_name, dist_state_id, dist_createdby, dist_status, dist_createdon, dist_modifiedon FROM ' . $this->sDistrict .  " WHERE dist_status = 'active' and dist_state_id = " .$sStateID. " ORDER BY dist_name asc";
+        $sSqlSelect = 'SELECT dist_id, dist_name, dist_name_mr, dist_state_id, dist_createdby, dist_status, dist_createdon, dist_modifiedon FROM ' . $this->sDistrict .  " WHERE dist_status = 'active' and dist_state_id = " .$sStateID. " ORDER BY dist_name asc";
         $aResult = $this->selectQuery($sSqlSelect);
         return $aResult;
     }
@@ -124,7 +129,7 @@ class commonDbFunction {
     public function getPoliceStation($sStateID, $sDistID) {
         $sSqlWhere = '';
         $aResult = array();
-        $sSqlSelect = 'SELECT ps_id, ps_name, ps_email, ps_dist_id, ps_state_id, ps_createdby, ps_status, ps_createdon, ps_modifiedon FROM ' . $this->sPoliceStation .  " WHERE ps_status = 'active' and ps_state_id = " .$sStateID. " and ps_dist_id = " . $sDistID . " ORDER BY ps_name asc";
+        $sSqlSelect = 'SELECT ps_id, ps_name, ps_name_mr, ps_email, ps_dist_id, ps_state_id, ps_createdby, ps_status, ps_createdon, ps_modifiedon FROM ' . $this->sPoliceStation .  " WHERE ps_status = 'active' and ps_state_id = " .$sStateID. " and ps_dist_id = " . $sDistID . " ORDER BY ps_name asc";
         $aResult = $this->selectQuery($sSqlSelect);
         return $aResult;
     }
@@ -133,6 +138,14 @@ class commonDbFunction {
         $sSqlWhere = '';
         $aResult = array();
         $sSqlSelect = 'SELECT on_id, on_name, on_name_mr, on_email, on_dist_id, on_state_id, on_createdby, on_status, on_createdon, on_modifiedon FROM ' . $this->sOnCMD .  " WHERE on_status = 'active' and on_state_id = " .$sStateID. " and on_dist_id = " . $sDistID . " ORDER BY on_name asc";
+        $aResult = $this->selectQuery($sSqlSelect);
+        return $aResult;
+    }
+
+    public function getRTIOfficeName($sStateID, $sDistID) {
+        $sSqlWhere = '';
+        $aResult = array();
+        $sSqlSelect = 'SELECT ro_id,ro_name_mr,ro_name,ro_email,ro_dist_id,ro_state_id,ro_createdby,ro_status,ro_createdon,ro_modifiedon FROM ' . $this->sRtiOfficeCMD .  " WHERE ro_status = 'active' and ro_state_id = " .$sStateID. " and ro_dist_id = " . $sDistID . " ORDER BY ro_name asc";
         $aResult = $this->selectQuery($sSqlSelect);
         return $aResult;
     }
@@ -213,17 +226,25 @@ class commonDbFunction {
         return $aReturn;
     }
 
-    function getDeathDataCMD ($sYear = '', $sPoliceStation = '') {
+    function getDeathDataCMD ($sDate = '', $sEndDate = '', $sPoliceStation = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(dr.dr_reg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND dr.dr_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND dr.dr_reg_date <= '" . $sEndDate."'";
         }
 
         if (isset($sPoliceStation) && !empty($sPoliceStation) ) {
             $sSqlWhere .= ' AND dr.dr_ps = ' . $sPoliceStation;
         }
-        $sSqlSelect = 'SELECT dr.dr_id, dr.dr_state, dr.dr_dist, dr.dr_ps, dr.dr_details, dr.dr_reason, dr.dr_gender, dr.dr_reg_date, dr.dr_createdby, dr.dr_status, dr.dr_createdon, dr.dr_modifiedon, ps.ps_id, ps.ps_name, ps.ps_email FROM ' . $this->sDeathRecordCMD .' as dr LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = dr.dr_ps ' . $sSqlWhere;
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND dr.dr_id = ' . $sId;
+        }
+        $sSqlSelect = 'SELECT dr.dr_id, dr.dr_state, dr.dr_dist, dr.dr_ps, dr.dr_details, dr.dr_reason, dr.dr_gender, dr.dr_reg_date, dr.dr_createdby, dr.dr_status, dr.dr_createdon, dr.dr_modifiedon, ps.ps_id, ps.ps_name, ps.ps_name_mr, ps.ps_email FROM ' . $this->sDeathRecordCMD .' as dr LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = dr.dr_ps ' . $sSqlWhere;
         $aResult = $this->selectQuery($sSqlSelect);
         return $aResult;
     }
@@ -240,17 +261,25 @@ class commonDbFunction {
         return $aReturn;
     }
 
-    function getYesterdayDataCMD ($sYear = '', $sPoliceStation = '') {
+    function getYesterdayDataCMD ($sDate = '', $sEndDate = '', $sPoliceStation = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(dr.yr_reg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND dr.yr_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND dr.yr_reg_date <= '" . $sEndDate."'";
         }
 
         if (isset($sPoliceStation) && !empty($sPoliceStation) ) {
             $sSqlWhere .= ' AND dr.yr_ps = ' . $sPoliceStation;
         }
-        $sSqlSelect = 'SELECT dr.yr_id, dr.yr_state, dr.yr_dist, dr.yr_ps, dr.yr_fir, dr.yr_law, dr.yr_count, dr.yr_arrest, dr.yr_reg_date, dr.yr_createdby, dr.yr_status, dr.yr_createdon, dr.yr_modifiedon, ps.ps_id, ps.ps_name, ps.ps_email FROM ' . $this->sYesterdayRecordCMD .' as dr LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = dr.yr_ps ' . $sSqlWhere;
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND dr.yr_id = ' . $sId;
+        }
+        $sSqlSelect = 'SELECT dr.yr_id, dr.yr_state, dr.yr_dist, dr.yr_ps, dr.yr_fir, dr.yr_law, dr.yr_count, dr.yr_arrest, dr.yr_reg_date, dr.yr_createdby, dr.yr_status, dr.yr_createdon, dr.yr_modifiedon, ps.ps_id, ps.ps_name, ps.ps_name_mr, ps.ps_email FROM ' . $this->sYesterdayRecordCMD .' as dr LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = dr.yr_ps ' . $sSqlWhere;
         $aResult = $this->selectQuery($sSqlSelect);
         return $aResult;
     }
@@ -267,19 +296,48 @@ class commonDbFunction {
         return $aReturn;
     }
 
-    function getJailReleaseDataCMD ($sYear = '', $sPoliceStation = '') {
+    function getJailReleaseDataCMD ($sDate = '', $sEndDate = '', $sPoliceStation = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(jr.jr_reg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND jr.jr_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND jr.jr_reg_date <= '" . $sEndDate."'";
         }
 
         if (isset($sPoliceStation) && !empty($sPoliceStation) ) {
             $sSqlWhere .= ' AND jr.jr_ps = ' . $sPoliceStation;
         }
-        $sSqlSelect = 'SELECT jr.jr_id, jr.jr_state, jr.jr_dist, jr.jr_ps, jr.jr_fir, jr.jr_law, jr.jr_name, jr.jr_release_date, jr.jr_reg_date, jr.jr_createdby, jr.jr_status, jr.jr_createdon, jr.jr_modifiedon, ps.ps_id, ps.ps_name, ps.ps_email FROM ' . $this->sJailReleaseRecordCMD .' as jr LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = jr.jr_ps ' . $sSqlWhere;
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND jr.jr_id = ' . $sId;
+        }
+        $sSqlSelect = 'SELECT jr.jr_id, jr.jr_state, jr.jr_dist, jr.jr_ps, jr.jr_fir, jr.jr_law, jr.jr_name, jr.jr_release_date, jr.jr_reg_date, jr.jr_createdby, jr.jr_status, jr.jr_createdon, jr.jr_modifiedon, ps.ps_id, ps.ps_name, ps.ps_name_mr, ps.ps_email FROM ' . $this->sJailReleaseRecordCMD .' as jr LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = jr.jr_ps ' . $sSqlWhere;
         $aResult = $this->selectQuery($sSqlSelect);
         return $aResult;
+    }
+
+    function deleteJailReleaseDataCMD($aTranData) {
+        $sSqlSelect = 'DELETE FROM ' . $this->sJailReleaseRecordCMD .' WHERE jr_id  = '. $aTranData['jr_id'];
+        if ($this->executeQuery($sSqlSelect)) {
+            $aReturn['status'] = true;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+    }
+
+    function updateJailReleaseDataCMD($aTranData) {
+        $sSqlSelect = 'UPDATE ' . $this->sJailReleaseRecordCMD ." SET jr_state = '" . $aTranData['jr_state'] . "',  jr_dist = '" . $aTranData['jr_dist'] . "',  jr_ps = '" . $aTranData['jr_ps'] . "',  jr_fir = '" . $aTranData['jr_fir'] . "',  jr_law = '" . $aTranData['jr_law'] . "',  jr_name = '" . $aTranData['jr_name'] . "',  jr_release_date = '" . $aTranData['jr_release_date'] . "',  jr_reg_date = '" . $aTranData['jr_reg_date'] . "'   WHERE jr_id  = ". $aTranData['jr_id'];
+        if ($this->executeQuery($sSqlSelect)) {
+            $aReturn['status'] = true;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+        
     }
 
     function insertJMFCRecordCMD($aTranData) {
@@ -294,15 +352,23 @@ class commonDbFunction {
         return $aReturn;
     }
 
-    function getJMFCDataCMD ($sYear = '', $sPoliceStation = '') {
+    function getJMFCDataCMD ($sDate = '', $sEndDate = '', $sPoliceStation = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(jm.jm_reg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND jm.jm_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND jm.jm_reg_date <= '" . $sEndDate."'";
         }
 
         if (isset($sPoliceStation) && !empty($sPoliceStation) ) {
             $sSqlWhere .= ' AND jm.jm_ps = ' . $sPoliceStation;
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND jm.jm_id = ' . $sId;
         }
         $sSqlSelect = 'SELECT jm.jm_id, jm.jm_state, jm.jm_dist, jm.jm_ps, jm.jm_closed, jm.jm_prof, jm.jm_release, jm.jm_compromis, jm.jm_reg_date, jm.jm_createdby, jm.jm_status, jm.jm_createdon, jm.jm_modifiedon, ps.ps_id, ps.ps_name, ps.ps_email FROM ' . $this->sJMFCRecordCMD .' as jm LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = jm.jm_ps ' . $sSqlWhere;
         $aResult = $this->selectQuery($sSqlSelect);
@@ -321,15 +387,23 @@ class commonDbFunction {
         return $aReturn;
     }
 
-    function getSesDataCMD ($sYear = '', $sPoliceStation = '') {
+    function getSesDataCMD ($sDate = '', $sEndDate = '', $sPoliceStation = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(se.se_reg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND se.se_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND se.se_reg_date <= '" . $sEndDate."'";
         }
 
         if (isset($sPoliceStation) && !empty($sPoliceStation) ) {
             $sSqlWhere .= ' AND se.se_ps = ' . $sPoliceStation;
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND se.se_id = ' . $sId;
         }
         $sSqlSelect = 'SELECT se.se_id, se.se_state, se.se_dist, se.se_ps, se.se_closed, se.se_prof, se.se_release, se.se_compromis, se.se_reg_date, se.se_createdby, se.se_status, se.se_createdon, se.se_modifiedon, ps.ps_id, ps.ps_name, ps.ps_email FROM ' . $this->sSesRecordCMD .' as se LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = se.se_ps ' . $sSqlWhere;
         $aResult = $this->selectQuery($sSqlSelect);
@@ -348,15 +422,23 @@ class commonDbFunction {
         return $aReturn;
     }
 
-    function getSumDataCMD ($sYear = '', $sPoliceStation = '') {
+    function getSumDataCMD ($sDate = '', $sEndDate = '', $sPoliceStation = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(se.se_reg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND ss.ss_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND ss.ss_reg_date <= '" . $sEndDate."'";
         }
 
         if (isset($sPoliceStation) && !empty($sPoliceStation) ) {
-            $sSqlWhere .= ' AND se.se_ps = ' . $sPoliceStation;
+            $sSqlWhere .= ' AND ss.ss_ps = ' . $sPoliceStation;
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND ss.ss_id = ' . $sId;
         }
         $sSqlSelect = 'SELECT ss.ss_id, ss.ss_state, ss.ss_dist, ss.ss_ps, ss.ss_pre_balance, ss.ss_current, ss.ss_total, ss.ss_summoned, ss.ss_not_summoned, ss.ss_post, ss.ss_balance, ss.ss_per, ss.ss_per_balance, ss.ss_reg_date, ss.ss_createdby, ss.ss_status, ss.ss_createdon, ss.ss_modifiedon, ps.ps_id, ps.ps_name, ps.ps_email, d.div_id, d.div_name, d.div_email FROM ' . $this->sSumRecordCMD .' as ss LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = ss.ss_ps  LEFT JOIN ' . $this->sDivCMD .' as d ON d.div_id = ps.ps_div_id' . $sSqlWhere;
         $aResult = $this->selectQuery($sSqlSelect);
@@ -375,15 +457,23 @@ class commonDbFunction {
         return $aReturn;
     }
 
-    function getWarDataCMD ($sYear = '', $sPoliceStation = '') {
+    function getWarDataCMD ($sDate = '', $sEndDate = '', $sPoliceStation = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(se.se_reg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND ss.ws_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND ss.ws_reg_date <= '" . $sEndDate."'";
         }
 
         if (isset($sPoliceStation) && !empty($sPoliceStation) ) {
-            $sSqlWhere .= ' AND se.se_ps = ' . $sPoliceStation;
+            $sSqlWhere .= ' AND ss.ws_ps = ' . $sPoliceStation;
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND ss.ws_id = ' . $sId;
         }
         $sSqlSelect = 'SELECT ss.ws_id, ss.ws_state, ss.ws_dist, ss.ws_ps, ss.ws_pre_balance, ss.ws_current, ss.ws_total, ss.ws_summoned, ss.ws_not_summoned, ss.ws_post, ss.ws_balance, ss.ws_per, ss.ws_per_balance, ss.ws_reg_date, ss.ws_createdby, ss.ws_status, ss.ws_createdon, ss.ws_modifiedon, ps.ps_id, ps.ps_name, ps.ps_email, d.div_id, d.div_name, d.div_email FROM ' . $this->sWarRecordCMD .' as ss LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = ss.ws_ps  LEFT JOIN ' . $this->sDivCMD .' as d ON d.div_id = ps.ps_div_id' . $sSqlWhere;
         $aResult = $this->selectQuery($sSqlSelect);
@@ -402,15 +492,23 @@ class commonDbFunction {
         return $aReturn;
     }
 
-    function getJevDataCMD ($sYear = '', $sPoliceStation = '') {
+    function getJevDataCMD ($sDate = '', $sEndDate = '', $sPoliceStation = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(jv.jv_reg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND jv.jv_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND jv.jv_reg_date <= '" . $sEndDate."'";
         }
 
         if (isset($sPoliceStation) && !empty($sPoliceStation) ) {
             $sSqlWhere .= ' AND jv.jv_ps = ' . $sPoliceStation;
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND jv.jv_id = ' . $sId;
         }
         $sSqlSelect = 'SELECT jv.jv_id, jv.jv_state, jv.jv_dist, jv.jv_ps, jv.jv_closed, jv.jv_prof, jv.jv_release, jv.jv_compromis, jv.jv_per, jv.jv_reg_date, jv.jv_createdby, jv.jv_status, jv.jv_createdon, jv.jv_modifiedon, ps.ps_id, ps.ps_name, ps.ps_email FROM ' . $this->sJevRecordCMD .' as jv LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = jv.jv_ps ' . $sSqlWhere;
         $aResult = $this->selectQuery($sSqlSelect);
@@ -429,15 +527,23 @@ class commonDbFunction {
         return $aReturn;
     }
 
-    function getCaDataCMD ($sYear = '', $sPoliceStation = '') {
+    function getCaDataCMD ($sDate = '', $sEndDate = '', $sPoliceStation = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(ca.ca_reg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND ca.ca_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND ca.ca_reg_date <= '" . $sEndDate."'";
         }
 
         if (isset($sPoliceStation) && !empty($sPoliceStation) ) {
             $sSqlWhere .= ' AND ca.ca_ps = ' . $sPoliceStation;
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND ca.ca_id = ' . $sId;
         }
         $sSqlSelect = 'SELECT ca.ca_id, ca.ca_state, ca.ca_dist, ca.ca_ps, ca.ca_one_year, ca.ca_six_month, ca.ca_three_month, ca.ca_less_three_month, ca.ca_total, ca.ca_reg_date, ca.ca_createdby, ca.ca_status, ca.ca_createdon, ca.ca_modifiedon, ps.ps_id, ps.ps_name, ps.ps_email FROM ' . $this->sCaRecordCMD .' as ca LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = ca.ca_ps ' . $sSqlWhere;
         $aResult = $this->selectQuery($sSqlSelect);
@@ -456,15 +562,23 @@ class commonDbFunction {
         return $aReturn;
     }
 
-    function getPaDataCMD ($sYear = '', $sPoliceStation = '') {
+    function getPaDataCMD ($sDate = '', $sEndDate = '', $sPoliceStation = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(pa.pa_reg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND pa.pa_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND pa.pa_reg_date <= '" . $sEndDate."'";
         }
 
         if (isset($sPoliceStation) && !empty($sPoliceStation) ) {
             $sSqlWhere .= ' AND pa.pa_ps = ' . $sPoliceStation;
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND pa.pa_id = ' . $sId;
         }
         $sSqlSelect = 'SELECT pa.pa_id, pa.pa_state, pa.pa_dist, pa.pa_ps, pa.pa_seven_days, pa.pa_fifteen_days, pa.pa_one_month, pa.pa_total_waiting, pa.pa_total_received, pa.pa_reg_date, pa.pa_createdby, pa.pa_status, pa.pa_createdon, pa.pa_modifiedon, ps.ps_id, ps.ps_name, ps.ps_email FROM ' . $this->sPaRecordCMD .' as pa LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = pa.pa_ps ' . $sSqlWhere;
         $aResult = $this->selectQuery($sSqlSelect);
@@ -483,15 +597,23 @@ class commonDbFunction {
         return $aReturn;
     }
 
-    function getCvDataCMD ($sYear = '', $sPoliceStation = '') {
+    function getCvDataCMD ($sDate = '', $sEndDate = '', $sPoliceStation = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(pa.pa_reg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND cv.cv_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND cv.cv_reg_date <= '" . $sEndDate."'";
         }
 
         if (isset($sPoliceStation) && !empty($sPoliceStation) ) {
-            $sSqlWhere .= ' AND pa.pa_ps = ' . $sPoliceStation;
+            $sSqlWhere .= ' AND cv.cv_ps = ' . $sPoliceStation;
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND cv.cv_id = ' . $sId;
         }
         $sSqlSelect = 'SELECT cv.cv_id, cv.cv_state, cv.cv_dist, cv.cv_ps, cv.cv_rec_last_month, cv.cv_pend, cv.cv_total_rec_till_last_month, cv.cv_total_op_till_last_month, cv.cv_pend_last_ft, cv.cv_pend_last_month, cv.cv_per_last_month, cv.cv_rec_cur_month, cv.cv_op_cur_month, cv.cv_reg_date, cv.cv_createdby, cv.cv_status, cv.cv_createdon, cv.cv_modifiedon, ps.ps_id, ps.ps_name, ps.ps_email FROM ' . $this->sCvRecordCMD .' as cv LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = cv.cv_ps ' . $sSqlWhere;
         $aResult = $this->selectQuery($sSqlSelect);
@@ -511,11 +633,19 @@ class commonDbFunction {
         return $aReturn;
     }
 
-    function getCnDataCMD ($sYear = '') {
+    function getCnDataCMD ($sDate = '', $sEndDate = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(cn_reg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND cn_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND cn_reg_date <= '" . $sEndDate."'";
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND cn_id = ' . $sId;
         }
 
         $sSqlSelect = 'SELECT cn_id, cn_name, cn_dura, cn_total_rec, cn_total_op, cn_total_pend, cn_reg_date, cn_createdby, cn_status, cn_createdon, cn_modifiedon FROM ' . $this->sCnRecordCMD .' ' . $sSqlWhere;
@@ -535,11 +665,19 @@ class commonDbFunction {
         return $aReturn;
     }
 
-    function getAsDataCMD ($sYear = '', $sOName = '') {
+    function getAsDataCMD ($sDate = '', $sEndDate = '', $sOName = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(a.as_reg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND a.as_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND a.as_reg_date <= '" . $sEndDate."'";
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND a.as_id = ' . $sId;
         }
 
         if (isset($sOName) && !empty($sOName) ) {
@@ -564,20 +702,198 @@ class commonDbFunction {
         return $aReturn;
     }
 
-    function getPgDataCMD ($sYear = '', $sOName = '') {
+    function getPgDataCMD ($sDate = '', $sEndDate = '', $sOName = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(p.pg_reg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND p.pg_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND p.pg_reg_date <= '" . $sEndDate."'";
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND p.pg_id = ' . $sId;
         }
 
         if (isset($sOName) && !empty($sOName) ) {
             $sSqlWhere .= ' AND p.pg_on_id = ' . $sOName;
         }
 
+
         $sSqlSelect = 'SELECT p.pg_id, p.pg_state, p. pg_dist, p. pg_on_id, p. pg_rec_last_month, p. pg_pend, p. pg_total_rec_till_last_month, p. pg_total_op_till_last_month, p. pg_pend_last_ft, p. pg_pend_last_month, p. pg_per_last_month, p. pg_rec_cur_month, p. pg_op_cur_month, p. pg_reg_date, p. pg_createdby , o.on_id, o.on_name, o.on_name_mr, o.on_email FROM ' . $this->sPgRecordCMD .' as p  LEFT JOIN ' .  $this->sOnCMD . ' as o ON o.on_id = p.pg_on_id ' . $sSqlWhere;
         $aResult = $this->selectQuery($sSqlSelect);
         return $aResult;
+    }
+
+    //insertRITCMD
+    function insertRITCMD($aTranData) {
+        $sInsertSQL = "INSERT INTO ". $this->sRtiCMD ." (rc_state,rc_dist,rc_on_id,rc_rec_last_month,rc_op_last_month,rc_pro_last_month,rc_den_last_month,rc_pend,rc_den_reason,rc_amt_rec_last_month,rc_reg_date,rc_createdby )value ('". $aTranData['rc_state']."', '".  $aTranData['rc_dist']."', '".  $aTranData['rc_on_id']."', '".  $aTranData['rc_rec_last_month']."', '".  $aTranData['rc_op_last_month']."', '".  $aTranData['rc_pro_last_month']."', '".  $aTranData['rc_den_last_month']."', '".  $aTranData['rc_pend']."', '".  $aTranData['rc_den_reason']."', '".  $aTranData['rc_amt_rec_last_month']."', '".  $aTranData['rc_reg_date']."', '".  $aTranData['rc_createdby']."')";
+        $aReturn = array();
+        if ($this->executeQuery($sInsertSQL)) {
+            $aReturn['status'] = true;
+            $aReturn['cr_id'] = $this->sConnection->insert_id;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+    }
+
+    function getRTIDataCMD ($sDate = '', $sEndDate = '', $sOName = '', $sId = '') {
+        $aResult = array();
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND r.rc_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND r.rc_reg_date <= '" . $sEndDate."'";
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND r.rc_id = ' . $sId;
+        }
+
+        if (isset($sOName) && !empty($sOName) ) {
+            $sSqlWhere .= ' AND r.rc_on_id = ' . $sOName;
+        }
+
+        $sSqlSelect = 'SELECT r.rc_id, r.rc_state, r.rc_dist, r.rc_on_id, r.rc_rec_last_month, r.rc_op_last_month, r.rc_pro_last_month, r.rc_den_last_month, r.rc_pend, r.rc_den_reason, r.rc_amt_rec_last_month, r.rc_reg_date, r.rc_createdby, r.rc_status, r.rc_createdon, r.rc_modifiedon, o.ro_id, o.ro_name, o.ro_name_mr, o.ro_email FROM ' . $this->sRtiCMD .' as r  LEFT JOIN ' .  $this->sRtiOfficeCMD . ' as o ON o.ro_id = r.rc_on_id ' . $sSqlWhere;
+        $aResult = $this->selectQuery($sSqlSelect);
+        return $aResult;
+    }
+
+    function insertITSSOCMD($aTranData) {
+        $sInsertSQL = "INSERT INTO ". $this->sItSSOCMD ." (it_state,it_dist,it_ps,it_total_fir,it_cs_fir_compl_investigation,it_cs_fir_filled_within_timeline,it_cs_fir_filled_beyond_timeline,it_fir_within_inves_timeline,it_fir_beyond_inves_timeline,it_fir_filled_within_timeline,it_cs_fir_pend,it_total_cs_fir_filled,it_inves_dispo_rate,it_inves_compli_rate,it_reg_date,it_createdby )value ('".  $aTranData['it_state']."', '".  $aTranData['it_dist']."', '".  $aTranData['it_ps']."', '".  $aTranData['it_total_fir']."', '".  $aTranData['it_cs_fir_compl_investigation']."', '".  $aTranData['it_cs_fir_filled_within_timeline']."', '".  $aTranData['it_cs_fir_filled_beyond_timeline']."', '".  $aTranData['it_fir_within_inves_timeline']."', '".  $aTranData['it_fir_beyond_inves_timeline']."', '".  $aTranData['it_fir_filled_within_timeline']."', '".  $aTranData['it_cs_fir_pend']."', '".  $aTranData['it_total_cs_fir_filled']."', '".  $aTranData['it_inves_dispo_rate']."', '".  $aTranData['it_inves_compli_rate']."', '".  $aTranData['it_reg_date']."', '".  $aTranData['it_createdby']."')";
+        $aReturn = array();
+        if ($this->executeQuery($sInsertSQL)) {
+            $aReturn['status'] = true;
+            $aReturn['cr_id'] = $this->sConnection->insert_id;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+    }
+
+    function getITSSOCMD($sDate = '', $sEndDate = '', $sOName = '', $sId = '') {
+        $aResult = array();
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND it.it_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND it.it_reg_date <= '" . $sEndDate."'";
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND it.it_id = ' . $sId;
+        }
+
+        if (isset($sOName) && !empty($sOName) ) {
+            $sSqlWhere .= ' AND it.it_ps = ' . $sOName;
+        }
+
+        $sSqlSelect = 'SELECT it.it_id, it.it_state, it.it_dist, it.it_ps, it.it_total_fir, it.it_cs_fir_compl_investigation, it.it_cs_fir_filled_within_timeline, it.it_cs_fir_filled_beyond_timeline, it.it_fir_within_inves_timeline, it.it_fir_beyond_inves_timeline, it.it_fir_filled_within_timeline, it.it_cs_fir_pend, it.it_total_cs_fir_filled, it.it_inves_dispo_rate, it.it_inves_compli_rate, it.it_reg_date, it.it_createdby, it.it_status, it.it_createdon, it.it_modifiedon, ps.ps_id, ps.ps_name, ps.ps_name_mr, ps.ps_email FROM ' . $this->sItSSOCMD .' as it LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = it.it_ps ' . $sSqlWhere;
+        $aResult = $this->selectQuery($sSqlSelect);
+        return $aResult;
+    }
+
+    //probable_event_cmd
+    function insertProbableEventCMD($aTranData) {
+        $sInsertSQL = "INSERT INTO ". $this->sProbableEventCMD ." (pe_state, pe_dist, pe_ps, pe_leader, pe_strike_type, pe_expected_population, pe_timeline_interval, pe_permission, pe_reg_date, pe_createdby )value ('".  $aTranData['pe_state']."', '".  $aTranData['pe_dist']."', '".  $aTranData['pe_ps']."', '".  $aTranData['pe_leader']."', '".  $aTranData['pe_strike_type']."', '".  $aTranData['pe_expected_population']."', '".  $aTranData['pe_timeline_interval']."', '".  $aTranData['pe_permission']."', '".  $aTranData['pe_reg_date']."', '".  $aTranData['pe_createdby']."')";
+        $aReturn = array();
+        if ($this->executeQuery($sInsertSQL)) {
+            $aReturn['status'] = true;
+            $aReturn['cr_id'] = $this->sConnection->insert_id;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+    }
+
+    function getProbableEventCMD($sDate = '', $sEndDate = '', $sOName = '', $sId = '') {
+        $aResult = array();
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND pe.pe_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND pe.pe_reg_date <= '" . $sEndDate."'";
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND pe.pe_id = ' . $sId;
+        }
+
+        if (isset($sOName) && !empty($sOName) ) {
+            $sSqlWhere .= ' AND pe.pe_ps = ' . $sOName;
+        }
+
+        $sSqlSelect = 'SELECT pe.pe_id, pe.pe_state, pe.pe_dist, pe.pe_ps, pe.pe_leader, pe.pe_strike_type, pe.pe_expected_population, pe.pe_timeline_interval, pe.pe_permission, pe.pe_reg_date, pe.pe_createdby, pe.pe_status, pe.pe_createdon, pe.pe_modifiedon, ps.ps_id, ps.ps_name, ps.ps_name_mr, ps.ps_email FROM ' . $this->sProbableEventCMD .' as pe LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = pe.pe_ps ' . $sSqlWhere;
+        $aResult = $this->selectQuery($sSqlSelect);
+        return $aResult;
+    }
+
+    //crime_statistic_cmd
+    function insertCrimeStatisticCMD($aTranData) {
+        $sInsertSQL = "INSERT INTO ". $this->sCrimeStatisticCMD ." (cs_state,cs_dist,cs_ps,cs_part1,cs_part2,cs_part3,cs_hmnc,cs_death,cs_missing,cs_weapon_act,cs_injuries,cs_burglary,cs_vehicle_theft,cs_fetal,cs_reg_date,cs_createdby )value ('".  $aTranData['cs_state']."', '".  $aTranData['cs_dist']."', '".  $aTranData['cs_ps']."', '".  $aTranData['cs_part1']."', '".  $aTranData['cs_part2']."', '".  $aTranData['cs_part3']."', '".  $aTranData['cs_hmnc']."', '".  $aTranData['cs_death']."', '".  $aTranData['cs_missing']."', '".  $aTranData['cs_weapon_act']."', '".  $aTranData['cs_injuries']."', '".  $aTranData['cs_burglary']."', '".  $aTranData['cs_vehicle_theft']."', '".  $aTranData['cs_fetal']."', '".  $aTranData['cs_reg_date']."', '".  $aTranData['cs_createdby']."')";
+        $aReturn = array();
+        if ($this->executeQuery($sInsertSQL)) {
+            $aReturn['status'] = true;
+            $aReturn['cr_id'] = $this->sConnection->insert_id;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+    }
+
+    function getCrimeStatisticCMD($sDate = '', $sEndDate = '', $sPoliceStation = '', $sId = '') {
+        $aResult = array();
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND cs.cs_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND cs.cs_reg_date <= '" . $sEndDate."'";
+        }
+
+        if (isset($sPoliceStation) && !empty($sPoliceStation) ) {
+            $sSqlWhere .= ' AND cs.cs_ps = ' . $sPoliceStation;
+        }
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND cs.cs_id = ' . $sId;
+        }
+
+        $sSqlSelect = 'SELECT cs.cs_id, cs.cs_state, cs.cs_dist, cs.cs_ps, cs.cs_part1, cs.cs_part2, cs.cs_part3, cs.cs_hmnc, cs.cs_death, cs.cs_missing, cs.cs_weapon_act, cs.cs_injuries, cs.cs_burglary, cs.cs_vehicle_theft, cs.cs_fetal, cs.cs_reg_date, cs.cs_createdby, cs.cs_status, cs.cs_createdon, cs.cs_modifiedon, ps.ps_id, ps.ps_name, ps.ps_name_mr, ps.ps_email FROM ' . $this->sCrimeStatisticCMD .' as cs LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = cs.cs_ps ' . $sSqlWhere;
+        $aResult = $this->selectQuery($sSqlSelect);
+        return $aResult;
+    }
+
+    function deleteCrimeStatisticCMD($aTranData) {
+        $sSqlSelect = 'DELETE FROM ' . $this->sCrimeStatisticCMD .' WHERE cs_id = '. $aTranData['cs_id'];
+        if ($this->executeQuery($sSqlSelect)) {
+            $aReturn['status'] = true;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+    }
+
+    function updateCrimeStatisticCMD($aTranData) {
+        $sSqlSelect = 'UPDATE ' . $this->sCrimeStatisticCMD ." SET cs_state = '" . $aTranData['cs_state'] . "',  cs_dist = '" . $aTranData['cs_dist'] . "',  cs_ps = '" . $aTranData['cs_ps'] . "',  cs_part1 = '" . $aTranData['cs_part1'] . "',  cs_part2 = '" . $aTranData['cs_part2'] . "',  cs_part3 = '" . $aTranData['cs_part3'] . "',  cs_hmnc = '" . $aTranData['cs_hmnc'] . "',  cs_death = '" . $aTranData['cs_death'] . "',  cs_missing = '" . $aTranData['cs_missing'] . "',  cs_weapon_act = '" . $aTranData['cs_weapon_act'] . "',  cs_injuries = '" . $aTranData['cs_injuries'] . "',  cs_burglary = '" . $aTranData['cs_burglary'] . "',  cs_vehicle_theft = '" . $aTranData['cs_vehicle_theft'] . "',  cs_fetal = '" . $aTranData['cs_fetal'] . "',  cs_reg_date = '" . $aTranData['cs_reg_date'] . "'   WHERE cs_id = ". $aTranData['cs_id'];
+        
+        if ($this->executeQuery($sSqlSelect)) {
+            $aReturn['status'] = true;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+        
     }
 
     function getRecentActivity() {
@@ -587,39 +903,140 @@ class commonDbFunction {
         return $aResult;
     }
 
-    function getCrimeDataCMD ($sYear = '', $sCrime = '', $sPoliceStation = '') {
+    function getCrimeDataCMD ($sDate = '', $sEndDate = '', $sPoliceStation = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(cr.cmd_crimereg_date, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND cr.cmd_crimereg_date >= '" . $sDate ."'";
         }
 
-        if (isset($sCrime) && !empty($sCrime) ) {
-            $sSqlWhere .= ' AND cr.cmd_type = "' . $sCrime .'"';
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND cr.cmd_crimereg_date <= '" . $sEndDate."'";
         }
 
         if (isset($sPoliceStation) && !empty($sPoliceStation) ) {
             $sSqlWhere .= ' AND cr.cmd_police_station = ' . $sPoliceStation;
         }
-        $sSqlSelect = 'SELECT cr.cmd_id, cr.cmd_name, cr.cmd_details, cr.cmd_complaint_number, cr.cmd_start_date, cr.cmd_end_date, cr.cmd_place, cr.cmd_lang, cr.cmd_state, cr.cmd_dist, cr.cmd_police_station, cr.cmd_type, cr.cmd_law, cr.cmd_arrested, cr.cmd_punishment, cr.cmd_e_saksh, cr.cmd_history, cr.cmd_preventive, cr.cmd_other_serction, cr.cmd_other_law, cr.cmd_createdby, cr.cmd_crimereg_date, cr.cmd_status, cr.cmd_createdon, cr.cmd_modifiedon, ps.ps_id, ps.ps_name, ps.ps_email FROM ' . $this->sCriminalRecordCMD .' as cr LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = cr.cmd_police_station ' . $sSqlWhere;
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND cr.cmd_id = ' . $sId;
+        }
+
+        $sSqlSelect = 'SELECT cr.cmd_id, cr.cmd_name, cr.cmd_details, cr.cmd_complaint_number, cr.cmd_start_date, cr.cmd_end_date, cr.cmd_place, cr.cmd_lang, cr.cmd_state, cr.cmd_dist, cr.cmd_police_station, cr.cmd_type, cr.cmd_law, cr.cmd_arrested, cr.cmd_punishment, cr.cmd_e_saksh, cr.cmd_history, cr.cmd_preventive, cr.cmd_other_serction, cr.cmd_other_law, cr.cmd_createdby, cr.cmd_crimereg_date, cr.cmd_status, cr.cmd_createdon, cr.cmd_modifiedon, ps.ps_id, ps.ps_name, ps.ps_name_mr, ps.ps_email FROM ' . $this->sCriminalRecordCMD .' as cr LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = cr.cmd_police_station ' . $sSqlWhere;
         $aResult = $this->selectQuery($sSqlSelect);
         return $aResult;
     }
 
+    function updateCriminalRecordCMD($aTranData) {
+        echo $sSqlSelect = 'UPDATE ' . $this->sCriminalRecordCMD ." SET cmd_name = '" . $aTranData['cmd_name'] . "',  cmd_details = '" . $aTranData['cmd_details'] . "',  cmd_complaint_number = '" . $aTranData['cmd_complaint_number'] . "',  cmd_start_date = '" . $aTranData['cmd_start_date'] . "',  cmd_end_date = '" . $aTranData['cmd_end_date'] . "',  cmd_place = '" . $aTranData['cmd_place'] . "',  cmd_lang = '" . $aTranData['cmd_lang'] . "',  cmd_state = '" . $aTranData['cmd_state'] . "',  cmd_dist = '" . $aTranData['cmd_dist'] . "',  cmd_police_station = '" . $aTranData['cmd_police_station'] . "',  cmd_type = '" . $aTranData['cmd_type'] . "',  cmd_law = '" . $aTranData['cmd_law'] . "',  cmd_arrested = '" . $aTranData['cmd_arrested'] . "',  cmd_punishment = '" . $aTranData['cmd_punishment'] . "',  cmd_e_saksh = '" . $aTranData['cmd_e_saksh'] . "',  cmd_history = '" . $aTranData['cmd_history'] . "',  cmd_preventive = '" . $aTranData['cmd_preventive'] . "',  cmd_other_serction = '" . $aTranData['cmd_other_serction'] . "',  cmd_other_law = '" . $aTranData['cmd_other_law'] . "'   WHERE cmd_id  = ". $aTranData['cmd_id'];
+        
+        if ($this->executeQuery($sSqlSelect)) {
+            $aReturn['status'] = true;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+        
+    }
+
+    function deleteCrimeDetailCMD($aTranData) {
+        $sSqlSelect = 'DELETE FROM ' . $this->sCriminalRecordCMD .' WHERE cmd_id  = '. $aTranData['cmd_id'];
+        if ($this->executeQuery($sSqlSelect)) {
+            $aReturn['status'] = true;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+    }
+
     
-    function getMissingDataCMD ($sYear = '', $sPoliceStation = '') {
+    function getMissingDataCMD ($sDate = '', $sEndDate = '', $sPoliceStation = '', $sId = '') {
         $aResult = array();
-        $sSqlWhere = '';
-        if (isset($sYear) && !empty($sYear) ) {
-            $sSqlWhere = ' AND date_format(mr.mr_reg_dater, "%Y") = ' . $sYear;
+        $sSqlWhere = ' WHERE 1 ';
+        if (isset($sDate) && !empty($sDate) ) {
+            $sSqlWhere .= " AND mr.mr_reg_date >= '" . $sDate ."'";
+        }
+
+        if (isset($sEndDate) && !empty($sEndDate) ) {
+            $sSqlWhere .= " AND mr.mr_reg_date <= '" . $sEndDate."'";
         }
 
         if (isset($sPoliceStation) && !empty($sPoliceStation) ) {
             $sSqlWhere .= ' AND mr.mr_ps = ' . $sPoliceStation;
         }
-        $sSqlSelect = 'SELECT mr.mr_id, mr.mr_state, mr.mr_dist, mr.mr_ps, mr.mr_count, mr.mr_number, mr.mr_details, mr.mr_officer, mr.mr_reg_date, mr.mr_createdby, mr.mr_status, mr.mr_createdon, mr.mr_modifiedon, ps.ps_id, ps.ps_name, ps.ps_email FROM ' . $this->sMissingRecordCMD .' as mr LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = mr.mr_ps ' . $sSqlWhere;
+
+        if (isset($sId) && !empty($sId) ) {
+            $sSqlWhere .= ' AND mr.mr_id = ' . $sId;
+        }
+
+        $sSqlSelect = 'SELECT mr.mr_id, mr.mr_state, mr.mr_dist, mr.mr_ps, mr.mr_count, mr.mr_number, mr.mr_details, mr.mr_officer, mr.mr_reg_date, mr.mr_createdby, mr.mr_status, mr.mr_createdon, mr.mr_modifiedon, ps.ps_id, ps.ps_name, ps.ps_name_mr, ps.ps_email FROM ' . $this->sMissingRecordCMD .' as mr LEFT JOIN ' .  $this->sPoliceStation . ' as ps ON ps.ps_id = mr.mr_ps ' . $sSqlWhere;
         $aResult = $this->selectQuery($sSqlSelect);
         return $aResult;
+    }
+
+    function updateMissingRecordCMD($aTranData) {
+        $sSqlSelect = 'UPDATE ' . $this->sMissingRecordCMD ." SET mr_state = '" . $aTranData['mr_state'] . "',  mr_dist = '" . $aTranData['mr_dist'] . "',  mr_ps = '" . $aTranData['mr_ps'] . "',  mr_count = '" . $aTranData['mr_count'] . "',  mr_number = '" . $aTranData['mr_number'] . "',  mr_details = '" . $aTranData['mr_details'] . "',  mr_officer = '" . $aTranData['mr_officer'] . "',  mr_reg_date = '" . $aTranData['mr_reg_date'] . "'   WHERE mr_id  = ". $aTranData['mr_id'];
+        
+        if ($this->executeQuery($sSqlSelect)) {
+            $aReturn['status'] = true;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+        
+    }
+
+    function deleteMissingCMD($aTranData) {
+        $sSqlSelect = 'DELETE FROM ' . $this->sMissingRecordCMD .' WHERE mr_id  = '. $aTranData['mr_id'];
+        if ($this->executeQuery($sSqlSelect)) {
+            $aReturn['status'] = true;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+    }
+
+    
+    function updateDeathRecordCMD($aTranData) {
+        $sSqlSelect = 'UPDATE ' . $this->sDeathRecordCMD ." SET dr_state = '" . $aTranData['dr_state'] . "',  dr_dist = '" . $aTranData['dr_dist'] . "',  dr_ps = '" . $aTranData['dr_ps'] . "',  dr_details = '" . $aTranData['dr_details'] . "',  dr_reason = '" . $aTranData['dr_reason'] . "',  dr_gender = '" . $aTranData['dr_gender'] . "',  dr_reg_date = '" . $aTranData['dr_reg_date'] . "'   WHERE dr_id  = ". $aTranData['dr_id'];
+        if ($this->executeQuery($sSqlSelect)) {
+            $aReturn['status'] = true;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+        
+    }
+
+    function deleteYesterdayRecordCMD($aTranData) {
+        $sSqlSelect = 'DELETE FROM ' . $this->sYesterdayRecordCMD .' WHERE yr_id  = '. $aTranData['yr_id'];
+        if ($this->executeQuery($sSqlSelect)) {
+            $aReturn['status'] = true;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+    }
+
+    function updateYesterdayRecordCMD($aTranData) {
+        $sSqlSelect = 'UPDATE ' . $this->sYesterdayRecordCMD ." SET yr_state = '" . $aTranData['yr_state'] . "',  yr_dist = '" . $aTranData['yr_dist'] . "',  yr_ps = '" . $aTranData['yr_ps'] . "',  yr_fir = '" . $aTranData['yr_fir'] . "',  yr_law = '" . $aTranData['yr_law'] . "',  yr_count = '" . $aTranData['yr_count'] . "',  yr_arrest = '" . $aTranData['yr_arrest'] . "',  yr_reg_date = '" . $aTranData['yr_reg_date'] . "'   WHERE yr_id  = ". $aTranData['yr_id'];
+        if ($this->executeQuery($sSqlSelect)) {
+            $aReturn['status'] = true;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
+        
+    }
+
+    function deleteDeathCMD($aTranData) {
+        $sSqlSelect = 'DELETE FROM ' . $this->sDeathRecordCMD .' WHERE dr_id  = '. $aTranData['dr_id'];
+        if ($this->executeQuery($sSqlSelect)) {
+            $aReturn['status'] = true;
+        } else {
+            $aReturn['status'] = false;
+        }
+        return $aReturn;
     }
 
     function getCrimeData ($sCrimeID = '') {

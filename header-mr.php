@@ -1,3 +1,6 @@
+<?php
+require_once 'common_header.php';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -121,93 +124,100 @@
                     <ul class="nav nav-pills nav-stacked main-menu">
                         <li><a class="ajax-link" href="index.php"><i class="glyphicon glyphicon-home"></i><span> डॅशबोर्ड</span></a></li>
                         <li class="accordion">
-                            <a href="#"><i class="glyphicon"></i><span> गुन्हे शाखा </span></a>
+                            <a href="#"><i class="glyphicon"></i><span> गुन्हेगारी आकडेवारी </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                <li><a class="ajax-link" href="add_record_cmd.php"><i class="glyphicon glyphicon-plus-sign"></i><span> गुन्हेगारी नोंद </span></a></li>
-                                <li><a class="ajax-link" href="master_data.php"><i class="glyphicon glyphicon-list"></i><span> मास्टर डेटा</span></a></li>
+                                <li><a class="ajax-link" href="add_record_crime_statistic.php"><i class="glyphicon glyphicon-plus-sign"></i><span> गुन्हेगारी आकडेवारी नोंद </span></a></li>
+                                <li><a class="ajax-link" href="master_data_crime_statistic.php"><i class="glyphicon glyphicon-list"></i><span> मास्टर डेटा</span></a></li>
+                            </ul>
+                        </li>
+                        <li class="accordion">
+                            <a href="#"><i class="glyphicon"></i><span> गुन्ह्याचा तपशील </span></a>
+                            <ul class="nav nav-pills nav-stacked">
+                                <li><a class="ajax-link" href="add_record_crime_detail.php"><i class="glyphicon glyphicon-plus-sign"></i><span> गुन्ह्याचा तपशील नोंद </span></a></li>
+                                <li><a class="ajax-link" href="master_data_crime_detail.php"><i class="glyphicon glyphicon-list"></i><span> मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> बेपत्‍ता </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                <li><a class="ajax-link" href="add_missing_record.php"><i class="glyphicon glyphicon-plus-sign"></i><span> बेपत्‍ता नोंद</span></a></li>
+                                <li><a class="ajax-link" href="add_record_missing.php"><i class="glyphicon glyphicon-plus-sign"></i><span> बेपत्‍ता नोंद</span></a></li>
                                 <li><a class="ajax-link" href="master_data_missing.php"><i class="glyphicon glyphicon-list-alt"></i><span> मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> अकस्मात मृत्यू </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                <li><a class="ajax-link" href="add_death_record.php"><i class="glyphicon glyphicon-plus-sign"></i><span> अकस्मात मृत्यू नोंद  </span></a></li>
+                                <li><a class="ajax-link" href="add_record_death.php"><i class="glyphicon glyphicon-plus-sign"></i><span> अकस्मात मृत्यू नोंद  </span></a></li>
                                 <li><a class="ajax-link" href="master_data_death.php"><i class="glyphicon glyphicon-list-alt"></i><span> मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> कालचे अटक </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                <li><a class="ajax-link" href="add_yesterday_arrest_record.php"><i class="glyphicon glyphicon-plus-sign"></i><span> कालचे अटक नोंद</span></a></li>
+                                <li><a class="ajax-link" href="add_record_yesterday_arrest.php"><i class="glyphicon glyphicon-plus-sign"></i><span> कालचे अटक नोंद</span></a></li>
                                 <li><a class="ajax-link" href="master_data_yesterday_arrest.php"><i class="glyphicon glyphicon-list-alt"></i><span>  मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> कारागृहातून सुटलेले </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                <li><a class="ajax-link" href="add_jail_release_record.php"><i class="glyphicon glyphicon-plus-sign"></i><span> कारागृहातून सुटलेले नोंद</span></a></li>
+                                <li><a class="ajax-link" href="add_record_jail_release.php"><i class="glyphicon glyphicon-plus-sign"></i><span> कारागृहातून सुटलेले नोंद</span></a></li>
                                 <li><a class="ajax-link" href="master_data_jail_release.php"><i class="glyphicon glyphicon-list-alt"></i><span> मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> जेएमएफसी (JMFC) न्यायालयातील खटले </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                <li><a class="ajax-link" href="add_jmfc_court_record.php"><i class="glyphicon glyphicon-plus-sign"></i><span> जेएमएफसी (JMFC) न्यायालयातील खटले नोंद</span></a></li>
+                                <li><a class="ajax-link" href="add_record_jmfc_court.php"><i class="glyphicon glyphicon-plus-sign"></i><span> जेएमएफसी (JMFC) न्यायालयातील खटले नोंद</span></a></li>
                                 <li><a class="ajax-link" href="master_data_jmfc_court.php"><i class="glyphicon glyphicon-list-alt"></i><span>  मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> सत्रन्यायालयातील खटले </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                <li><a class="ajax-link" href="add_session_court_record.php"><i class="glyphicon glyphicon-plus-sign"></i><span> सत्रन्यायालयातील खटले नोंद</span></a></li>
+                                <li><a class="ajax-link" href="add_record_session_court.php"><i class="glyphicon glyphicon-plus-sign"></i><span> सत्रन्यायालयातील खटले नोंद</span></a></li>
                                 <li><a class="ajax-link" href="master_data_session_court.php"><i class="glyphicon glyphicon-list-alt"></i><span> मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> बालन्यायालयातील प्रकरणे </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                <li><a class="ajax-link" href="add_juvenile_court_record.php"><i class="glyphicon glyphicon-plus-sign"></i><span> बालन्यायालयातील प्रकरणे नोंद</span></a></li>
+                                <li><a class="ajax-link" href="add_record_juvenile_court.php"><i class="glyphicon glyphicon-plus-sign"></i><span> बालन्यायालयातील प्रकरणे नोंद</span></a></li>
                                 <li><a class="ajax-link" href="master_data_juvenile_court.php"><i class="glyphicon glyphicon-list-alt"></i><span>  मास्टर डेटा</span></a></li>
                            </ul>
                         </li>
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> समन्सची स्थिती </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                <li><a class="ajax-link" href="add_summons_status_record.php"><i class="glyphicon glyphicon-plus-sign"></i><span> समन्सची स्थिती नोंद</span></a></li>
+                                <li><a class="ajax-link" href="add_record_summons_status.php"><i class="glyphicon glyphicon-plus-sign"></i><span> समन्सची स्थिती नोंद</span></a></li>
                                 <li><a class="ajax-link" href="master_data_summons_status.php"><i class="glyphicon glyphicon-list-alt"></i><span> मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> वॉरंटची स्थिती </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                <li><a class="ajax-link" href="add_warrant_status_record.php"><i class="glyphicon glyphicon-plus-sign"></i><span> वॉरंटची स्थिती नोंद</span></a></li>
+                                <li><a class="ajax-link" href="add_record_warrant_status.php"><i class="glyphicon glyphicon-plus-sign"></i><span> वॉरंटची स्थिती नोंद</span></a></li>
                                 <li><a class="ajax-link" href="master_data_warrant_status.php"><i class="glyphicon glyphicon-list-alt"></i><span>  मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> वाहतूक शाखा माहिती </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                <li><a class="ajax-link" href="add_traffic_info_record.php"><i class="glyphicon glyphicon-plus-sign"></i><span> वाहतूक शाखा माहिती नोंद</span></a></li>
+                                <li><a class="ajax-link" href="add_record_traffic_info.php"><i class="glyphicon glyphicon-plus-sign"></i><span> वाहतूक शाखा माहिती नोंद</span></a></li>
                                 <li><a class="ajax-link" href="master_data_traffic_info.php"><i class="glyphicon glyphicon-list-alt"></i><span>मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> पोलीस आयुक्त कार्यालयातील तक्रार अर्ज </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                <li><a class="ajax-link" href="add_complaints_application_record.php"><i class="glyphicon glyphicon-plus-sign"></i><span> तक्रार अर्ज नोंद</span></a></li>
+                                <li><a class="ajax-link" href="add_record_complaints_application.php"><i class="glyphicon glyphicon-plus-sign"></i><span> तक्रार अर्ज नोंद</span></a></li>
                                 <li><a class="ajax-link" href="master_data_complaints_application.php"><i class="glyphicon glyphicon-list-alt"></i><span>मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> पासपोर्ट विभाग </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                <li><a class="ajax-link" href="add_passport_application_record.php"><i class="glyphicon glyphicon-plus-sign"></i><span> पासपोर्ट विभाग नोंद</span></a></li>
+                                <li><a class="ajax-link" href="add_record_passport_application.php"><i class="glyphicon glyphicon-plus-sign"></i><span> पासपोर्ट विभाग नोंद</span></a></li>
                                 <li><a class="ajax-link" href="master_data_passport_application.php"><i class="glyphicon glyphicon-list-alt"></i><span> मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
@@ -237,19 +247,22 @@
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> पोलीस आयुक्त कार्यालयातील जनशासकीय माहिती अधिकार </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                
+                                <li><a class="ajax-link" href="add_record_rti.php"><i class="glyphicon glyphicon-plus-sign"></i><span> माहिती अधिकार नोंद</span></a></li>
+                                <li><a class="ajax-link" href="master_data_rti.php"><i class="glyphicon glyphicon-list-alt"></i><span> मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> आयटीएसएसओ (ITSSO) </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                
+                                <li><a class="ajax-link" href="add_record_itsso.php"><i class="glyphicon glyphicon-plus-sign"></i><span> आयटीएसएसओ (ITSSO) नोंद</span></a></li>
+                                <li><a class="ajax-link" href="master_data_itsso.php"><i class="glyphicon glyphicon-list-alt"></i><span> मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> संभाव्य घटना </span></a>
                             <ul class="nav nav-pills nav-stacked">
-                                
+                                <li><a class="ajax-link" href="add_record_probable_event.php"><i class="glyphicon glyphicon-plus-sign"></i><span> संभाव्य घटना नोंद</span></a></li>
+                                <li><a class="ajax-link" href="master_data_probable_event.php"><i class="glyphicon glyphicon-list-alt"></i><span> मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
                         

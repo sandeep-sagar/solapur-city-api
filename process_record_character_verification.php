@@ -1,4 +1,5 @@
 <?php
+require_once 'config.php';
 require_once 'common-db-function.php';
 //echo "<pre/>";print_r($_REQUEST);exit;
 
@@ -25,6 +26,6 @@ $sMsg = 'e';
 if ($sReturnInsert['status']) {
     $sMsg = 's';
 }
-header("Location: http://localhost/ca/add_record_character_verification_notified.php?m=".$sMsg);
+header("Location: " .BASE_URL. "/add_record_character_verification_notified.php?m=".$sMsg);
 die();
 ?>

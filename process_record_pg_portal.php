@@ -1,4 +1,5 @@
 <?php
+require_once 'config.php';
 require_once 'common-db-function.php';
 //echo "<pre/>";print_r($_REQUEST);exit;
 
@@ -20,11 +21,11 @@ $aInput['pg_reg_date'] = isset($_REQUEST['pg_reg_date']) ? trim($_REQUEST['pg_re
 $aInput['pg_createdby'] = isset($_REQUEST['userid']) ? trim($_REQUEST['userid']) : '';
 //print_r($aInput);exit;
 $dbConnect = new commonDbFunction();
-$sReturnInsert = $dbConnect->insertPgRecordCMD($aInput);
+$sReturnInsert = $dbConnect->($aInput);
 $sMsg = 'e';
 if ($sReturnInsert['status']) {
     $sMsg = 's';
 }
-header("Location: http://localhost/ca/add_record_pg_portal.php?m=".$sMsg);
+header("Location: " .BASE_URL. "/add_record_pg_portal.php?m=".$sMsg);
 die();
 ?>

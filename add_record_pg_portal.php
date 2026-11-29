@@ -18,6 +18,42 @@ $aDistrict = $dbConnect->getDistrict($sSelectedState);
 $aPoliceStation = $dbConnect->getOfficeName($sSelectedState, $sSelectedDistrict);
 
 $aLaw = $dbConnect->getLaw();
+$aPage = array();
+$aPage['title']['en-US'] = 'P.G. Portal Record';
+$aPage['title']['mr-IN'] = 'पी.जी. पोर्टल रेकॉर्ड';
+$aPage['tg1']['en-US'] = 'State';
+$aPage['tg1']['mr-IN'] = 'राज्य';
+$aPage['tg2']['en-US'] = 'District';
+$aPage['tg2']['mr-IN'] = 'जिल्हा';
+$aPage['tg3']['en-US'] = 'Office Name';
+$aPage['tg3']['mr-IN'] = 'कार्यालयाचे नाव';
+$aPage['tg4']['en-US'] = 'Received Last Month';
+$aPage['tg4']['mr-IN'] = 'मागील महिना प्राप्त';
+$aPage['tg5']['en-US'] = 'Total Pending Cases';
+$aPage['tg5']['mr-IN'] = 'एकुण पोलीस ठाणे प्रलंबित';
+$aPage['tg6']['en-US'] = 'Total Received Till Last Month';
+$aPage['tg6']['mr-IN'] = 'यापुर्वी मागील महिना अखेरपर्यंत एकुण प्राप्त';
+$aPage['tg7']['en-US'] = 'Total Output Till Last Month';
+$aPage['tg7']['mr-IN'] = 'यापुर्वी मागील महिना अखेरपर्यंत एकुण निर्गंती';
+$aPage['tg8']['en-US'] = 'Pending Last 15 Days';
+$aPage['tg8']['mr-IN'] = 'आजपर्यंत 15 दिवसावरील प्रलंबित पोलीस ठाणे';
+$aPage['tg9']['en-US'] = 'Pending Last 30 Days';
+$aPage['tg9']['mr-IN'] = 'आज पर्यंत 30 दिवसावरील प्रलंबित पोलीस ठाणे';
+$aPage['tg10']['en-US'] = 'Percentage Till Last Month';
+$aPage['tg10']['mr-IN'] = 'या वर्षी मागील महिना अखेरपर्यत टक्केवारी';
+$aPage['tg11']['en-US'] = 'Total Received This Month';
+$aPage['tg11']['mr-IN'] = 'या महिन्यात प्राप्त';
+$aPage['tg12']['en-US'] = 'Total Output This Month';
+$aPage['tg12']['mr-IN'] = 'या महिन्यात निर्गती';
+$aPage['tg13']['en-US'] = 'Timestamp';
+$aPage['tg13']['mr-IN'] = 'टाइमस्टॅम्प';
+
+$aPage['tg14']['en-US'] = 'Select State';
+$aPage['tg14']['mr-IN'] = 'राज्य निवडा';
+$aPage['tg15']['en-US'] = 'Select District';
+$aPage['tg15']['mr-IN'] = 'जिल्हा निवडा';
+$aPage['tg16']['en-US'] = 'Select Office';
+$aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
 
 //echo "<pre/>";
 //print_r($aState);
@@ -39,7 +75,7 @@ $aLaw = $dbConnect->getLaw();
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-user"></i> P.G. Portal Record Entry Form</h2>
+                <h2><i class="glyphicon glyphicon-user"></i> <?php echo $aPage['title'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
@@ -50,39 +86,39 @@ $aLaw = $dbConnect->getLaw();
                     <input type="hidden" id="userid" name="userid" value="<?php echo $sUserID; ?>">
                     <div class="form-group col-md-12">
                         <hr>
-                        <h4>P.G. Portal Record</h4>
+                        <h4><?php echo $aPage['title'][$sCurrentLang]; ?></h4>
                         <hr>
                     </div>
                     <div class="control-group">
                         <div class="form-group col-md-4">
-                            <label for="pg_state">Crime State</label>
+                            <label for="pg_state"><?php echo $aPage['tg1'][$sCurrentLang]; ?></label>
                             <select name="pg_state" id="pg_state" data-rel="chosen" class="col-md-12" >
-                                <option value="">Select State</option>
+                                <option value=""><?php echo $aPage['tg14'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aState as $aRow) { 
                                     if ($aRow['state_id'] == $sSelectedState) { ?>
-                                        <option value="<?php echo $aRow['state_id']; ?>" selected><?php echo $aRow['state_name']; ?></option>
+                                        <option value="<?php echo $aRow['state_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                     <?php
                                     } else {
                                     ?>
-                                    <option value="<?php echo $aRow['state_id']; ?>"><?php echo $aRow['state_name']; ?></option>
+                                    <option value="<?php echo $aRow['state_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                 <?php } 
                                 }?>
                             </select>
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="pg_dist">Crime District</label>
+                            <label for="pg_dist"><?php echo $aPage['tg2'][$sCurrentLang]; ?></label>
                             <select name="pg_dist" id="pg_dist" data-rel="chosen" class="col-md-12" >
-                                <option value="">Select</option>
+                                <option value=""><?php echo $aPage['tg15'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aDistrict as $aRow) {
                                     if ($aRow['dist_id'] == $sSelectedDistrict) {
                                         ?>
-                                        <option value="<?php echo $aRow['dist_id']; ?>" selected><?php echo $aRow['dist_name']; ?></option>
+                                        <option value="<?php echo $aRow['dist_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['dist_name'] : $aRow['dist_name_mr']; ?></option>
                                         <?php
                                     } else {
                                         ?>
-                                        <option value="<?php echo $aRow['dist_id']; ?>"><?php echo $aRow['dist_name']; ?></option>
+                                        <option value="<?php echo $aRow['dist_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['dist_name'] : $aRow['dist_name_mr']; ?></option>
                                         <?php
                                     }
                                 } ?>
@@ -90,7 +126,7 @@ $aLaw = $dbConnect->getLaw();
                         </div>
                         
                         <div class="form-group col-md-4">
-                            <label for="pg_on_id">Crime Police Station</label>
+                            <label for="pg_on_id"><?php echo $aPage['tg3'][$sCurrentLang]; ?></label>
                             <?php if (!empty($sSelectedPoliceStation) && $sSelectedPoliceStation != '') { 
                                 ?>
                                     <select name="pg_on_id" id="pg_on_id" data-rel="chosen" class="col-md-12" >    
@@ -98,16 +134,16 @@ $aLaw = $dbConnect->getLaw();
                             } else {?>
                             <select name="pg_on_id" id="pg_on_id" data-rel="chosen" class="col-md-12" >
                                 <?php } ?>
-                                <option value="">Select</option>
+                                <option value=""><?php echo $aPage['tg16'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aPoliceStation as $aRow) {
                                     if ($aRow['on_id'] == $sSelectedPoliceStation) {
                                         ?>
-                                        <option value="<?php echo $aRow['on_id']; ?>" selected><?php echo $aRow['on_name']; ?></option>
+                                        <option value="<?php echo $aRow['on_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['on_name'] : $aRow['on_name_mr']; ?></option>
                                         <?php
                                     } else {
                                         ?>
-                                        <option value="<?php echo $aRow['on_id']; ?>"><?php echo $aRow['on_name']; ?></option>
+                                        <option value="<?php echo $aRow['on_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['on_name'] : $aRow['on_name_mr']; ?></option>
                                         <?php
                                     }
                                 } ?>
@@ -115,43 +151,43 @@ $aLaw = $dbConnect->getLaw();
                         </div>
                         
                         <div class="form-group col-md-4">
-                            <label for="pg_rec_last_month">Received Last Month</label>
+                            <label for="pg_rec_last_month"><?php echo $aPage['tg4'][$sCurrentLang]; ?></label>
                             <input type="text" class="form-control" id="pg_rec_last_month" name="pg_rec_last_month" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="pg_pend">Total Pending Cases</label>
+                            <label for="pg_pend"><?php echo $aPage['tg5'][$sCurrentLang]; ?></label>
                             <input type="text" class="form-control" id="pg_pend" name="pg_pend" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="pg_total_rec_till_last_month">Total Received Till Last Month</label>
+                            <label for="pg_total_rec_till_last_month"><?php echo $aPage['tg6'][$sCurrentLang]; ?></label>
                             <input type="text" class="form-control" id="pg_total_rec_till_last_month" name="pg_total_rec_till_last_month" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="pg_total_op_till_last_month">Total Output Till Last Month</label>
+                            <label for="pg_total_op_till_last_month"><?php echo $aPage['tg7'][$sCurrentLang]; ?></label>
                             <input type="text" class="form-control" id="pg_total_op_till_last_month" name="pg_total_op_till_last_month" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="pg_pend_last_ft">Pending Last 15 Days</label>
+                            <label for="pg_pend_last_ft"><?php echo $aPage['tg8'][$sCurrentLang]; ?></label>
                             <input type="text" class="form-control" id="pg_pend_last_ft" name="pg_pend_last_ft" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="pg_pend_last_month">Pending Last 30 Days</label>
+                            <label for="pg_pend_last_month"><?php echo $aPage['tg9'][$sCurrentLang]; ?></label>
                             <input type="text" class="form-control" id="pg_pend_last_month" name="pg_pend_last_month" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="pg_per_last_month">Percentage Till Last Month</label>
+                            <label for="pg_per_last_month"><?php echo $aPage['tg10'][$sCurrentLang]; ?></label>
                             <input type="text" class="form-control" id="pg_per_last_month" name="pg_per_last_month" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="pg_rec_cur_month">Total Received This Month</label>
+                            <label for="pg_rec_cur_month"><?php echo $aPage['tg11'][$sCurrentLang]; ?></label>
                             <input type="text" class="form-control" id="pg_rec_cur_month" name="pg_rec_cur_month" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="pg_op_cur_month">Total Output This Month</label>
+                            <label for="pg_op_cur_month"><?php echo $aPage['tg12'][$sCurrentLang]; ?></label>
                             <input type="text" class="form-control" id="pg_op_cur_month" name="pg_op_cur_month" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="pg_reg_date">Date</label>
+                            <label for="pg_reg_date"><?php echo $aPage['tg13'][$sCurrentLang]; ?></label>
                             <input type="date" class="form-control" id="pg_reg_date" name="pg_reg_date" placeholder="">
                         </div>
 
