@@ -1,4 +1,5 @@
 <?php
+
 $defaultLang = 'mr-IN';
 $sCurrentLang = $_COOKIE["lang"] ?? $defaultLang;
 if ($sCurrentLang == 'en-US') {
@@ -9,48 +10,14 @@ if ($sCurrentLang == 'en-US') {
 require_once 'common-db-function.php';
 $dbConnect = new commonDbFunction();
 $sUserID = 1;
-//$aCrimeList = $dbConnect->getCrimeList();
 $aState = $dbConnect->getState();
 $sSelectedState = 1;
 $sSelectedDistrict = 3;
 $sSelectedPoliceStation = '';
 $aDistrict = $dbConnect->getDistrict($sSelectedState);
 $aPoliceStation = $dbConnect->getRTIOfficeName($sSelectedState, $sSelectedDistrict);
-
-$aLaw = $dbConnect->getLaw();
-$aPage = array();
-$aPage['title']['en-US'] = 'Add CP Office RTI Application';
-$aPage['title']['mr-IN'] = 'जनशासकीय माहिती अधिकार नोंद';
-$aPage['tg1']['en-US'] = 'State';
-$aPage['tg1']['mr-IN'] = 'राज्य';
-$aPage['tg2']['en-US'] = 'District';
-$aPage['tg2']['mr-IN'] = 'जिल्हा';
-$aPage['tg3']['en-US'] = 'Office Name';
-$aPage['tg3']['mr-IN'] = 'कार्यालयाचे नाव';
-$aPage['tg4']['en-US'] = 'Received Last Month';
-$aPage['tg4']['mr-IN'] = 'मागील महिना प्राप्त';
-$aPage['tg5']['en-US'] = 'Total Output Till Last Month';
-$aPage['tg5']['mr-IN'] = 'निकाली काढलेल्या मा. अधि. अर्जाची संख्या';
-$aPage['tg6']['en-US'] = 'Total RTI Info Provided Till Last Month';
-$aPage['tg6']['mr-IN'] = 'माहिती उपलब्ध करून देण्यात आलेल्या मा. अधि. अर्जांची संख्या';
-$aPage['tg7']['en-US'] = 'Total RTI Info Not-Provided Till Last Month';
-$aPage['tg7']['mr-IN'] = 'माहिती नाकारण्यात आलेल्या मा. अधि. अर्जांची संख्या';
-$aPage['tg8']['en-US'] = 'Total Pending RTI';
-$aPage['tg8']['mr-IN'] = 'प्रलंबित अर्जांची संख्या';
-$aPage['tg9']['en-US'] = 'RTI Denial Reason';
-$aPage['tg9']['mr-IN'] = 'अधिनियमातील कोणत्या कलमान्वये माहिती नाकारली आहे';
-$aPage['tg10']['en-US'] = 'Amount Received For RTI';
-$aPage['tg10']['mr-IN'] = 'माहितीपोटी जमा झालेली रक्कम';
-$aPage['tg13']['en-US'] = 'Date';
-$aPage['tg13']['mr-IN'] = 'तारीख';
-
-$aPage['tg14']['en-US'] = 'Select State';
-$aPage['tg14']['mr-IN'] = 'राज्य निवडा';
-$aPage['tg15']['en-US'] = 'Select District';
-$aPage['tg15']['mr-IN'] = 'जिल्हा निवडा';
-$aPage['tg16']['en-US'] = 'Select Office';
-$aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
-
+//echo "<pre/>";print_r($aPoliceStation);exit;
+//$aLaw = $dbConnect->getLaw();
 //echo "<pre/>";
 //print_r($aState);
 ?>
@@ -59,19 +26,60 @@ $aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
 <div>
     <ul class="breadcrumb">
         <li>
-            <a href="/">Home</a>
+            <a href="/"><?php echo RTI_COLUMN_NAME['hm'][$sCurrentLang]; ?></a>
         </li>
         <li>
-            <a href="/">P.G. Portal Record Entry Form</a>
+            <a href="/"><?php echo RTI_COLUMN_NAME['bc-a'][$sCurrentLang]; ?></a>
         </li>
     </ul>
 </div>
 <div class=" row">
     <!-------- New Code Starts Here ----->
+    
+    <?php if(isset($oMessage) && !empty($oMessage)) {?>
+    <div class="box col-md-12">
+        <div class="box-inner">
+            <div class="box-header well">
+                <h2><i class="glyphicon glyphicon-bullhorn"></i> <?php echo RTI_COLUMN_NAME['al'][$sCurrentLang]; ?></h2>
+
+                <div class="box-icon">
+                    <a href="#" class="btn btn-setting btn-round btn-default"><i
+                            class="glyphicon glyphicon-cog"></i></a>
+                    <a href="#" class="btn btn-minimize btn-round btn-default"><i
+                            class="glyphicon glyphicon-chevron-up"></i></a>
+                    <a href="#" class="btn btn-close btn-round btn-default"><i
+                            class="glyphicon glyphicon-remove"></i></a>
+                </div>
+            </div>
+            <div class="box-content alerts">
+                <?php 
+                if(isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'error') {
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                <div class="alert alert-danger">
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <?php echo $aRow[$sCurrentLang]; ?>
+                </div>
+                <?php 
+                    }
+                } else if (isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'success') { 
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                    <div class="alert alert-success">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <?php echo $aRow[$sCurrentLang]; ?>
+                    </div>
+                    <?php 
+                    }
+                }  ?>
+            </div>
+        </div>
+    </div>
+    <?php }  ?>
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-user"></i> <?php echo $aPage['title'][$sCurrentLang]; ?></h2>
+                <h2><i class="glyphicon glyphicon-user"></i> <?php echo RTI_COLUMN_NAME['tl-a'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
@@ -80,22 +88,19 @@ $aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
             <div class="box-content row">
                 <form id="frAddCrimRecord" role="form" action="process_record_rti.php" method="post" enctype="multipart/form-data">
                     <input type="hidden" id="userid" name="userid" value="<?php echo $sUserID; ?>">
-                    <!--
-                    <div class="form-group col-md-12">
-                        <hr>
-                        <h4><?php echo $aPage['title'][$sCurrentLang]; ?></h4>
-                        <hr>
-                    </div>
-                    -->
+                    <input type="hidden" id="fun" name="fun" value="add">
                     <div class="control-group">
                         <div class="form-group col-md-4">
-                            <label for="pg_state"><?php echo $aPage['tg1'][$sCurrentLang]; ?></label>
-                            <select name="pg_state" id="pg_state" data-rel="chosen" class="col-md-12" >
-                                <option value=""><?php echo $aPage['tg14'][$sCurrentLang]; ?></option>
+                            <label for="tg"><?php echo RTI_COLUMN_NAME['rc_state'][$sCurrentLang]; ?></label>
+                            <input type="hidden" id="rc_state" name="rc_state" value="<?php echo $sSelectedState; ?>">
+                            <input type="hidden" id="rc_dist" name="rc_dist" value="<?php echo $sSelectedDistrict; ?>">
+                            <select name="tg" id="tg" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo RTI_COLUMN_NAME['state-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aState as $aRow) { 
                                     if ($aRow['state_id'] == $sSelectedState) { ?>
-                                        <option value="<?php echo $aRow['state_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
+                                        
+                                        <option value="<?php echo $aRow['state_id']; ?>" selected ><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                     <?php
                                     } else {
                                     ?>
@@ -105,9 +110,9 @@ $aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
                             </select>
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="pg_dist"><?php echo $aPage['tg2'][$sCurrentLang]; ?></label>
-                            <select name="pg_dist" id="pg_dist" data-rel="chosen" class="col-md-12" >
-                                <option value=""><?php echo $aPage['tg15'][$sCurrentLang]; ?></option>
+                            <label for="tg-2"><?php echo RTI_COLUMN_NAME['rc_dist'][$sCurrentLang]; ?></label>
+                            <select name="tg-2" id="tg-2" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo RTI_COLUMN_NAME['distict-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aDistrict as $aRow) {
                                     if ($aRow['dist_id'] == $sSelectedDistrict) {
@@ -124,17 +129,18 @@ $aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
                         </div>
                         
                         <div class="form-group col-md-4">
-                            <label for="pg_on_id"><?php echo $aPage['tg3'][$sCurrentLang]; ?></label>
+                            <label for="rc_on_id"><?php echo RTI_COLUMN_NAME['rc_on_id'][$sCurrentLang]; ?></label>
                             <?php if (!empty($sSelectedPoliceStation) && $sSelectedPoliceStation != '') { 
                                 ?>
-                                    <select name="pg_on_id" id="pg_on_id" data-rel="chosen" class="col-md-12" >    
+                                    <select name="rc_on_id" id="rc_on_id" data-rel="chosen" class="col-md-12" >    
                                 <?php
                             } else {?>
-                            <select name="pg_on_id" id="pg_on_id" data-rel="chosen" class="col-md-12" >
+                            <select name="rc_on_id" id="rc_on_id" data-rel="chosen" class="col-md-12" >
                                 <?php } ?>
-                                <option value=""><?php echo $aPage['tg16'][$sCurrentLang]; ?></option>
+                                <option value=""><?php echo RTI_COLUMN_NAME['ps-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aPoliceStation as $aRow) {
+                                    
                                     if ($aRow['ro_id'] == $sSelectedPoliceStation) {
                                         ?>
                                         <option value="<?php echo $aRow['ro_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['ro_name'] : $aRow['ro_name_mr']; ?></option>
@@ -147,43 +153,40 @@ $aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
                                 } ?>
                             </select>
                         </div>
+                        <div class="form-group col-md-4">
+                            <label for="rc_rec_last_month"><?php echo RTI_COLUMN_NAME['rc_rec_last_month'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="rc_rec_last_month" name="rc_rec_last_month" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="rc_op_last_month"><?php echo RTI_COLUMN_NAME['rc_op_last_month'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="rc_op_last_month" name="rc_op_last_month" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="rc_pro_last_month"><?php echo RTI_COLUMN_NAME['rc_pro_last_month'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="rc_pro_last_month" name="rc_pro_last_month" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="rc_den_last_month"><?php echo RTI_COLUMN_NAME['rc_den_last_month'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="rc_den_last_month" name="rc_den_last_month" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="rc_pend"><?php echo RTI_COLUMN_NAME['rc_pend'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="rc_pend" name="rc_pend" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="rc_den_reason"><?php echo RTI_COLUMN_NAME['rc_den_reason'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="rc_den_reason" name="rc_den_reason" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="rc_amt_rec_last_month"><?php echo RTI_COLUMN_NAME['rc_amt_rec_last_month'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="rc_amt_rec_last_month" name="rc_amt_rec_last_month" placeholder="">
+                        </div>
                         
                         <div class="form-group col-md-4">
-                            <label for="pg_rec_last_month"><?php echo $aPage['tg4'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="pg_rec_last_month" name="pg_rec_last_month" placeholder="">
+                            <label for="rc_reg_date"><?php echo RTI_COLUMN_NAME['rc_reg_date'][$sCurrentLang]; ?></label>
+                            <input type="date" class="form-control" id="rc_reg_date" name="rc_reg_date" placeholder="">
                         </div>
-                        <div class="form-group col-md-4">
-                            <label for="pg_pend"><?php echo $aPage['tg5'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="pg_pend" name="pg_pend" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="pg_total_rec_till_last_month"><?php echo $aPage['tg6'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="pg_total_rec_till_last_month" name="pg_total_rec_till_last_month" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="pg_total_op_till_last_month"><?php echo $aPage['tg7'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="pg_total_op_till_last_month" name="pg_total_op_till_last_month" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="pg_pend_last_ft"><?php echo $aPage['tg8'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="pg_pend_last_ft" name="pg_pend_last_ft" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="pg_pend_last_month"><?php echo $aPage['tg9'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="pg_pend_last_month" name="pg_pend_last_month" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="pg_per_last_month"><?php echo $aPage['tg10'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="pg_per_last_month" name="pg_per_last_month" placeholder="">
-                        </div>
-                        
-                        <div class="form-group col-md-4">
-                            <label for="pg_reg_date"><?php echo $aPage['tg13'][$sCurrentLang]; ?></label>
-                            <input type="date" class="form-control" id="pg_reg_date" name="pg_reg_date" placeholder="">
-                        </div>
-
                     </div>
-
                     <div class="col-lg-12 col-md-12">
                         <div class="box-content">
                             <input type="submit" class="btn btn-success">
@@ -250,7 +253,7 @@ $(document).ready(function() {
                         $('<option value="">Select Police Station</option>').appendTo("#policeStation");
                         $.each(value, function(key1, value1){
                             //console.log(" Key = " + key1 + " District ID = " + value1['dist_id'] + "; Name = " + value1['dist_name']);
-                            $('<option value="' + value1['ps_id'] + '">' + value1['ps_name'] + '</option>').appendTo("#policeStation");
+                            $('<option value="' + value1['on_id'] + '">' + value1['ps_name'] + '</option>').appendTo("#policeStation");
                             $('#policeStation').prop('disabled', false);
                             $("#policeStation").trigger("chosen:updated");
                         });

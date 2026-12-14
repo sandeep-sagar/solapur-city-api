@@ -1,4 +1,19 @@
 <?php
+require_once 'config.php';
+$sID = '';
+if (isset($_REQUEST['id']) && !empty($_REQUEST['id']) )  {
+    echo $sID = base64_decode(trim($_REQUEST['id']));
+}
+if (!isset($sID) || empty($sID) || !preg_match('/^-?\d+$/', $sID) || $sID <= 0 || $sID == '' || $sID == NULL)  {
+    echo "Die = " . $sID;
+    $bError = true;
+    $aMsg['status'] = 'error';
+    $aMsg['msg'] = 'dr_E10';
+    $sMsg = base64_encode(json_encode($aMsg));
+    setcookie("msg", $sMsg);
+    header("Location: " .BASE_URL. "/master_data_jail_release.php");
+    die();
+}
 $defaultLang = 'mr-IN';
 $sCurrentLang = $_COOKIE["lang"] ?? $defaultLang;
 if ($sCurrentLang == 'en-US') {
@@ -9,16 +24,25 @@ if ($sCurrentLang == 'en-US') {
 require_once 'common-db-function.php';
 $dbConnect = new commonDbFunction();
 $sUserID = 1;
-//$aCrimeList = $dbConnect->getCrimeList();
+$aCrime = $dbConnect->getJMFCDataCMD('', '', '', $sID);
+if (!isset($aCrime) || empty($aCrime)) {
+    $aMsg['status'] = 'error';
+    $aMsg['msg'] = 'dr_E15';
+    $sMsg = base64_encode(json_encode($aMsg));
+    setcookie("msg", $sMsg);
+    header("Location: " .BASE_URL. "/master_jmfc_court.php");
+    die();
+}
+$sUserID = $aCrime[0]['jm_createdby'];
+$sSelectedState = $aCrime[0]['jm_state'];
+$sSelectedDistrict = $aCrime[0]['jm_dist'];
+$sSelectedPoliceStation = $aCrime[0]['jm_ps'];
+
 $aState = $dbConnect->getState();
-$sSelectedState = 1;
-$sSelectedDistrict = 3;
-$sSelectedPoliceStation = '';
 $aDistrict = $dbConnect->getDistrict($sSelectedState);
 $aPoliceStation = $dbConnect->getPoliceStation($sSelectedState, $sSelectedDistrict);
-
-$aLaw = $dbConnect->getLaw();
-
+//echo "<pre/>";print_r($aPoliceStation);exit;
+//$aLaw = $dbConnect->getLaw();
 //echo "<pre/>";
 //print_r($aState);
 ?>
@@ -27,62 +51,102 @@ $aLaw = $dbConnect->getLaw();
 <div>
     <ul class="breadcrumb">
         <li>
-            <a href="/">Home</a>
+            <a href="/"><?php echo JMFC_COURT_COLUMN_NAME['hm'][$sCurrentLang]; ?></a>
         </li>
         <li>
-            <a href="/">Add Yesterday's Arrest Record Entry Form</a>
+            <a href="/"><?php echo JMFC_COURT_COLUMN_NAME['bc-e'][$sCurrentLang]; ?></a>
         </li>
     </ul>
 </div>
 <div class=" row">
     <!-------- New Code Starts Here ----->
+    
+    <?php if(isset($oMessage) && !empty($oMessage)) {?>
+    <div class="box col-md-12">
+        <div class="box-inner">
+            <div class="box-header well">
+                <h2><i class="glyphicon glyphicon-bullhorn"></i> <?php echo JMFC_COURT_COLUMN_NAME['al'][$sCurrentLang]; ?></h2>
+
+                <div class="box-icon">
+                    <a href="#" class="btn btn-setting btn-round btn-default"><i
+                            class="glyphicon glyphicon-cog"></i></a>
+                    <a href="#" class="btn btn-minimize btn-round btn-default"><i
+                            class="glyphicon glyphicon-chevron-up"></i></a>
+                    <a href="#" class="btn btn-close btn-round btn-default"><i
+                            class="glyphicon glyphicon-remove"></i></a>
+                </div>
+            </div>
+            <div class="box-content alerts">
+                <?php 
+                if(isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'error') {
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                <div class="alert alert-danger">
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <?php echo $aRow[$sCurrentLang]; ?>
+                </div>
+                <?php 
+                    }
+                } else if (isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'success') { 
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                    <div class="alert alert-success">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <?php echo $aRow[$sCurrentLang]; ?>
+                    </div>
+                    <?php 
+                    }
+                }  ?>
+            </div>
+        </div>
+    </div>
+    <?php }  ?>
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-user"></i> Add Yesterday's Arrest Record Entry Form</h2>
+                <h2><i class="glyphicon glyphicon-user"></i> <?php echo JMFC_COURT_COLUMN_NAME['tl-e'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
                 </div>
             </div>
             <div class="box-content row">
-                <form id="frAddCrimRecord" role="form" action="process_record_yesterday_arrest.php" method="post" enctype="multipart/form-data">
-                    <input type="hidden" id="userid" name="userid" value="<?php echo $sUserID; ?>">
-                    <div class="form-group col-md-12">
-                        <hr>
-                        <h4>Yesterday's Arrest Record</h4>
-                        <hr>
-                    </div>
+                <form id="frAddCrimRecord" role="form" action="process_record_jmfc_court.php" method="post" enctype="multipart/form-data">
+                    <input type="hidden" id="jm_id" name="jm_id" value="<?php echo $aCrime[0]['jm_id']; ?>">
+                    <input type="hidden" id="fun" name="fun" value="update">
                     <div class="control-group">
                         <div class="form-group col-md-4">
-                            <label for="yr_state">Crime State</label>
-                            <select name="yr_state" id="yr_state" data-rel="chosen" class="col-md-12" >
-                                <option value="">Select State</option>
+                            <label for="tg"><?php echo JMFC_COURT_COLUMN_NAME['jm_state'][$sCurrentLang]; ?></label>
+                            <input type="hidden" id="jm_state" name="jm_state" value="<?php echo $sSelectedState; ?>">
+                            <input type="hidden" id="jm_dist" name="jm_dist" value="<?php echo $sSelectedDistrict; ?>">
+                            <select name="tg" id="tg" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo JMFC_COURT_COLUMN_NAME['state-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aState as $aRow) { 
                                     if ($aRow['state_id'] == $sSelectedState) { ?>
-                                        <option value="<?php echo $aRow['state_id']; ?>" selected><?php echo $aRow['state_name']; ?></option>
+                                        
+                                        <option value="<?php echo $aRow['state_id']; ?>" selected ><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                     <?php
                                     } else {
                                     ?>
-                                    <option value="<?php echo $aRow['state_id']; ?>"><?php echo $aRow['state_name']; ?></option>
+                                    <option value="<?php echo $aRow['state_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                 <?php } 
                                 }?>
                             </select>
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="yr_dist">Crime District</label>
-                            <select name="yr_dist" id="yr_dist" data-rel="chosen" class="col-md-12" >
-                                <option value="">Select</option>
+                            <label for="tg-2"><?php echo JMFC_COURT_COLUMN_NAME['jm_dist'][$sCurrentLang]; ?></label>
+                            <select name="tg-2" id="tg-2" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo JMFC_COURT_COLUMN_NAME['distict-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aDistrict as $aRow) {
                                     if ($aRow['dist_id'] == $sSelectedDistrict) {
                                         ?>
-                                        <option value="<?php echo $aRow['dist_id']; ?>" selected><?php echo $aRow['dist_name']; ?></option>
+                                        <option value="<?php echo $aRow['dist_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['dist_name'] : $aRow['dist_name_mr']; ?></option>
                                         <?php
                                     } else {
                                         ?>
-                                        <option value="<?php echo $aRow['dist_id']; ?>"><?php echo $aRow['dist_name']; ?></option>
+                                        <option value="<?php echo $aRow['dist_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['dist_name'] : $aRow['dist_name_mr']; ?></option>
                                         <?php
                                     }
                                 } ?>
@@ -90,53 +154,51 @@ $aLaw = $dbConnect->getLaw();
                         </div>
                         
                         <div class="form-group col-md-4">
-                            <label for="yr_ps">Crime Police Station</label>
+                            <label for="jm_ps"><?php echo JMFC_COURT_COLUMN_NAME['jm_ps'][$sCurrentLang]; ?></label>
                             <?php if (!empty($sSelectedPoliceStation) && $sSelectedPoliceStation != '') { 
                                 ?>
-                                    <select name="yr_ps" id="yr_ps" data-rel="chosen" class="col-md-12" >    
+                                    <select name="jm_ps" id="jm_ps" data-rel="chosen" class="col-md-12" >    
                                 <?php
                             } else {?>
-                            <select name="yr_ps" id="yr_ps" data-rel="chosen" class="col-md-12" >
+                            <select name="jm_ps" id="jm_ps" data-rel="chosen" class="col-md-12" >
                                 <?php } ?>
-                                <option value="">Select</option>
+                                <option value=""><?php echo JMFC_COURT_COLUMN_NAME['ps-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aPoliceStation as $aRow) {
+                                    
                                     if ($aRow['ps_id'] == $sSelectedPoliceStation) {
                                         ?>
-                                        <option value="<?php echo $aRow['ps_id']; ?>" selected><?php echo $aRow['ps_name']; ?></option>
+                                        <option value="<?php echo $aRow['ps_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['ps_name'] : $aRow['ps_name_mr']; ?></option>
                                         <?php
                                     } else {
                                         ?>
-                                        <option value="<?php echo $aRow['ps_id']; ?>"><?php echo $aRow['ps_name']; ?></option>
+                                        <option value="<?php echo $aRow['ps_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['ps_name'] : $aRow['ps_name_mr']; ?></option>
                                         <?php
                                     }
                                 } ?>
                             </select>
                         </div>
-                        
                         <div class="form-group col-md-4">
-                            <label for="yr_fir">F.I.R</label>
-                            <input type="text" class="form-control" id="yr_fir" name="yr_fir" placeholder="">
-                        </div>
-                        <div class="form-group col-md-12">
-                            <label for="yr_law">Law and Sections</label>
-                            <textarea class="form-control" id="yr_law" name="yr_law" placeholder="" rows="5"></textarea>
+                            <label for="jm_closed"><?php echo JMFC_COURT_COLUMN_NAME['jm_closed'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="jm_closed" name="jm_closed" placeholder="" value="<?php echo $aCrime[0]['jm_closed']; ?>">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="yr_count">Total Count</label>
-                            <input type="text" class="form-control" id="yr_count" name="yr_count" placeholder="">
+                            <label for="jm_prof"><?php echo JMFC_COURT_COLUMN_NAME['jm_prof'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="jm_prof" name="jm_prof" placeholder="" value="<?php echo $aCrime[0]['jm_prof']; ?>">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="yr_arrest">Total Arrest</label>
-                            <input type="text" class="form-control" id="yr_arrest" name="yr_arrest" placeholder="">
+                            <label for="jm_release"><?php echo JMFC_COURT_COLUMN_NAME['jm_release'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="jm_release" name="jm_release" placeholder="" value="<?php echo $aCrime[0]['jm_release']; ?>">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="yr_reg_date">Crime Registration Date</label>
-                            <input type="date" class="form-control" id="yr_reg_date" name="yr_reg_date" placeholder="">
+                            <label for="jm_compromis"><?php echo JMFC_COURT_COLUMN_NAME['jm_compromis'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="jm_compromis" name="jm_compromis" placeholder="" value="<?php echo $aCrime[0]['jm_compromis']; ?>">
                         </div>
-
+                        <div class="form-group col-md-4">
+                            <label for="jm_reg_date"><?php echo JMFC_COURT_COLUMN_NAME['jm_reg_date'][$sCurrentLang]; ?></label>
+                            <input type="date" class="form-control" id="jm_reg_date" name="jm_reg_date" placeholder="" value="<?php echo $aCrime[0]['jm_reg_date']; ?>">
+                        </div>
                     </div>
-
                     <div class="col-lg-12 col-md-12">
                         <div class="box-content">
                             <input type="submit" class="btn btn-success">

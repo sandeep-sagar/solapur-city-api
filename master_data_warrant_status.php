@@ -1,4 +1,21 @@
 <?php
+if (isset($_REQUEST['sdate']) && !empty($_REQUEST['sdate']) )  {
+    $sDate = (trim($_REQUEST['sdate']));
+} else {
+    $sDate = date('Y-m-d');
+}
+
+if (isset($_REQUEST['edate']) && !empty($_REQUEST['edate']) )  {
+    $eDate = (trim($_REQUEST['edate']));
+} else {
+    $eDate = date('Y-m-d');
+}
+
+if (isset($_REQUEST['pstation']) && !empty($_REQUEST['pstation']) )  {
+    $pStation = (trim($_REQUEST['pstation']));
+} else {
+    $pStation = '';
+}
 $defaultLang = 'mr-IN';
 $sCurrentLang = $_COOKIE["lang"] ?? $defaultLang;
 if ($sCurrentLang == 'en-US') {
@@ -8,7 +25,7 @@ if ($sCurrentLang == 'en-US') {
 }
 require_once 'common-db-function.php';
 $dbConnect = new commonDbFunction();
-$aCrime = $dbConnect->getWarDataCMD();
+$aCrime = $dbConnect->getWarDataCMD($sDate, $eDate, $pStation);
 //$aCrime = $dbConnect->getCrimeData();
 //echo "<pre/>";print_r($aCrime); exit;
 $aYear = $aPoliceStation = array();
@@ -23,9 +40,12 @@ foreach ($aCrime as $aRowCr) {
     $aYear[$aYearTemp[0]]++;
     
    if (!isset($aPoliceStation[$aRowCr['ps_name']])) {
-        $aPoliceStation[$aRowCr['ps_name']] = 0;
+        //$aPoliceStation[$aRowCr['ps_name']] = 0;
+        $aPoliceStation[$aRowCr['ps_name']]['id'] = $aRowCr['ws_ps'];
+        $aPoliceStation[$aRowCr['ps_name']]['en-US'] = $aRowCr['ps_name'];
+        $aPoliceStation[$aRowCr['ps_name']]['mr-IN'] = $aRowCr['ps_name_mr'];
     }
-    $aPoliceStation[$aRowCr['ps_name']]++;
+    //$aPoliceStation[$aRowCr['ps_name']]++;
 
     $aDiv[$aRowCr['div_id']][] = $aRowCr;
     if (!isset($aDivData[$aRowCr['div_id']]['div_name'])) {
@@ -74,11 +94,11 @@ if (!empty($aDivData) && sizeof($aDivData) > 0) {
     foreach ( $aDivData as $index => $aRow) {
         $aDivData[$index]['ws_per'] = ($aRow['ws_summoned']/$aRow['ws_total'])*100;
         $aDivData[$index]['ws_per'] = round($aDivData[$index]['ws_per'], 2);
-        $aDivData[$index]['ws_per_balance'] = $aDivData[$index]['ws_per'] - ($aRow['ws_balance']/100);
-        $aDivData[$index]['ws_per_balance'] = round($aDivData[$index]['ws_per_balance'], 2);
+        //$aDivData[$index]['ws_per_balance'] = $aDivData[$index]['ws_per'] - ($aRow['ws_balance']/100);
+        //$aDivData[$index]['ws_per_balance'] = round($aDivData[$index]['ws_per_balance'], 2);
     }
 }
-//echo "<pre/>";print_r($aDiv);print_r($aDivData); exit;
+//echo "<pre/>";print_r($aPoliceStation);exit;//print_r($aDivData); exit;
 
 ?>
 
@@ -86,48 +106,95 @@ if (!empty($aDivData) && sizeof($aDivData) > 0) {
 <div>
     <ul class="breadcrumb">
         <li>
-            <a href="#">Home</a>
+            <a href="#"><?php echo WARRANT_STATUS_COLUMN_NAME['hm'][$sCurrentLang]; ?></a>
         </li>
         <li>
-            <a href="#">Summons Status Master Data</a>
+            <a href="#"><?php echo WARRANT_STATUS_COLUMN_NAME['bc-m'][$sCurrentLang]; ?></a>
         </li>
     </ul>
 </div>
 <div class=" row">
     <!-------- New Code Starts Here ----->
+    <?php if(isset($oMessage) && !empty($oMessage)) {?>
+    <div class="box col-md-12">
+        <div class="box-inner">
+            <div class="box-header well">
+                <h2><i class="glyphicon glyphicon-bullhorn"></i> <?php echo WARRANT_STATUS_COLUMN_NAME['al'][$sCurrentLang]; ?></h2>
+
+                <div class="box-icon">
+                    <a href="#" class="btn btn-setting btn-round btn-default"><i
+                            class="glyphicon glyphicon-cog"></i></a>
+                    <a href="#" class="btn btn-minimize btn-round btn-default"><i
+                            class="glyphicon glyphicon-chevron-up"></i></a>
+                    <a href="#" class="btn btn-close btn-round btn-default"><i
+                            class="glyphicon glyphicon-remove"></i></a>
+                </div>
+            </div>
+            <div class="box-content alerts">
+                <?php 
+                if(isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'error') {
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                <div class="alert alert-danger">
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <?php echo $aRow[$sCurrentLang]; ?>
+                </div>
+                <?php 
+                    }
+                } else if (isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'success') { 
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                    <div class="alert alert-success">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <?php echo $aRow[$sCurrentLang]; ?>
+                    </div>
+                    <?php 
+                    }
+                }  ?>
+            </div>
+        </div>
+    </div>
+    <?php }  ?>
+    
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-filter"></i> Filter</h2>
+                <h2><i class="glyphicon glyphicon-filter"></i> <?php echo WARRANT_STATUS_COLUMN_NAME['fl'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
                 </div>
             </div>
             <div class="box-content row">
-                <div class="col-lg-4 col-md-4">
-                    <div class="box-content">
-                        <div class="col-md-12"> <h4>Year</h4></div>
-                        <?php if (isset($aYear) && !empty($aYear) && sizeof($aYear) > 0) {
-                            foreach($aYear as $sIndex => $sRowYear) {
-                            ?>
-                            <button class="btn btn-default button_mr"><?php echo $sIndex; ?></button>
-                        <?php
-                            }
-                        } ?>
-                        
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-4">
-                    <div class="box-content">
-                        <div class="col-md-12"> <h4>Police Station</h4></div>
-                        <?php if (isset($aPoliceStation) && !empty($aPoliceStation) && sizeof($aPoliceStation) > 0) {
-                            foreach($aPoliceStation as $sIndex => $sRowYear) {
-                            ?>
-                            <button class="btn btn-default button_mr"><?php echo $sIndex; ?></button>
-                        <?php
-                            }
-                        } ?>
+                <form id="frAddCrimRecord" role="form" action="master_data_warrant_status.php" method="post" enctype="multipart/form-data">
+                <div class="control-group">
+                    <div class="col-lg-12 col-md-12">
+                        <div class="box-content">
+                            <div class="form-group col-md-4">
+                                <label for="sdate"><h4><?php echo WARRANT_STATUS_COLUMN_NAME['fl-sd'][$sCurrentLang]; ?></h4></label>
+                                <input type="date" class="form-control" id="sdate" name="sdate" placeholder="" value="<?php echo $sDate; ?>">
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label for="edate"><h4><?php echo WARRANT_STATUS_COLUMN_NAME['fl-ed'][$sCurrentLang]; ?></h4></label>
+                                <input type="date" class="form-control" id="edate" name="edate" placeholder="" value="<?php echo $eDate; ?>">
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label for="pstation"><h4><?php echo WARRANT_STATUS_COLUMN_NAME['fl-ps'][$sCurrentLang]; ?></h4></label>
+                                <select name="pstation" id="pstation" data-rel="chosen" class="col-md-12" >
+                                <option value=""><?php echo WARRANT_STATUS_COLUMN_NAME['fl-aps'][$sCurrentLang]; ?></option>
+                                <?php if (isset($aPoliceStation) && !empty($aPoliceStation) && sizeof($aPoliceStation) > 0) {
+                                    foreach($aPoliceStation as $sIndex => $sRowYear) { 
+                                        if ($sRowYear['id'] == $pStation) { ?>
+                                            <option value="<?php echo $sRowYear['id']; ?>" selected><?php echo $sRowYear[$sCurrentLang];  ?></option>    
+                                        <?php } else { ?>
+                                        <option value="<?php echo $sRowYear['id']; ?>"><?php echo $sRowYear[$sCurrentLang];  ?></option>
+                                <?php
+                                        } 
+                                    } 
+                                }?>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="col-lg-12 col-md-12">
@@ -136,6 +203,7 @@ if (!empty($aDivData) && sizeof($aDivData) > 0) {
                     <input type="reset" class="btn btn-default">
                     </div>
                 </div>
+                </form>
             </div>
         </div>
     </div>
@@ -146,8 +214,9 @@ if (!empty($aDivData) && sizeof($aDivData) > 0) {
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-user"></i> Master Summons Status Record</h2>
+                <h2><i class="glyphicon glyphicon-user"></i> <?php echo WARRANT_STATUS_COLUMN_NAME['tl-m'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
+                    <a href="download_csv.php?fun=ws&sdate=<?php echo $sDate; ?>&edate=<?php echo $eDate; ?>&pstation=<?php echo $pStation; ?>" class="btn btn-setting btn-round btn-default"><i class="glyphicon glyphicon-download-alt"></i></a>
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
                 </div>
@@ -157,17 +226,17 @@ if (!empty($aDivData) && sizeof($aDivData) > 0) {
                     <table class="table table-striped table-bordered bootstrap-datatable datatable responsive">
                         <thead>
                         <tr>
-                            <th>Date</th>
-                            <th>Police Station</th>
-                            <th>Previous Balance</th>
-                            <th>New Entry</th>
-                            <th>Total</th>
-                            <th>How Many Summoned?</th>
-                            <th>How Many Not Summoned?</th>
-                            <th>Sent By Post</th>
-                            <th>Balance</th>
-                            <th>Percentage Summoned</th>
-                            <th>Except Balance Percentage Summoned</th>
+                            <th><?php echo WARRANT_STATUS_COLUMN_NAME['ws_reg_date'][$sCurrentLang]; ?></th>
+                            <th><?php echo WARRANT_STATUS_COLUMN_NAME['ws_ps'][$sCurrentLang]; ?></th>
+                            <th><?php echo WARRANT_STATUS_COLUMN_NAME['ws_pre_balance'][$sCurrentLang]; ?></th>
+                            <th><?php echo WARRANT_STATUS_COLUMN_NAME['ws_current'][$sCurrentLang]; ?></th>
+                            <th><?php echo WARRANT_STATUS_COLUMN_NAME['ws_total'][$sCurrentLang]; ?></th>
+                            <th><?php echo WARRANT_STATUS_COLUMN_NAME['ws_summoned'][$sCurrentLang]; ?></th>
+                            <th><?php echo WARRANT_STATUS_COLUMN_NAME['ws_not_summoned'][$sCurrentLang]; ?></th>
+                            <th><?php echo WARRANT_STATUS_COLUMN_NAME['ws_post'][$sCurrentLang]; ?></th>
+                            <th><?php echo WARRANT_STATUS_COLUMN_NAME['ws_balance'][$sCurrentLang]; ?></th>
+                            <th><?php echo WARRANT_STATUS_COLUMN_NAME['ws_per'][$sCurrentLang]; ?></th>
+                            <!--<th><?php echo WARRANT_STATUS_COLUMN_NAME['ws_per_balance'][$sCurrentLang]; ?></th>-->
                         </tr>
                         </thead>
                         <tbody>
@@ -180,9 +249,9 @@ if (!empty($aDivData) && sizeof($aDivData) > 0) {
                             ?>
                            <tr role="row">
                                <td class="center">
-                                   <a href="view_warrant_status_data.php?id=<?php echo $row['ws_id']; ?>">
+                                   <span>
                                        <?php echo $row['ws_reg_date']; ?>
-                                   </a>
+                                    </span>
                                </td>
                                <td class="center">
                                    <span > <?php echo $row['ps_name']; ?> </span>
@@ -211,16 +280,19 @@ if (!empty($aDivData) && sizeof($aDivData) > 0) {
                                <td class="center">
                                    <span > <?php echo $row['ws_per']; ?> </span>
                                </td>
+                               <!--
                                <td class="center">
                                    <span > <?php echo $row['ws_per_balance']; ?> </span>
                                </td>
-                               
+                                -->
                                <td class="center">
-                                   <a href="edit_warrant_status_record.php?id=<?php echo $row['ws_id'] ?>" class="btn btn-info">
+                                <!--   
+                                <a href="edit_summons_status_record.php?id=<?php echo $row['ws_id'] ?>" class="btn btn-info">
                                        <i class="glyphicon glyphicon-edit icon-white"></i>
                                        
                                    </a>
-                                   <a href="edit_warrant_status_record.php?id=<?php echo $row['ws_id'] ?>" class="btn btn-warning  btn-setting" >
+-->
+                                   <a href="#" class="btn btn-warning  btn-setting" onClick="deleteRow(<?php echo $row['ws_id'];?>)">
                                        <i class="glyphicon glyphicon-trash icon-white"></i>
                                        
                                    </a>
@@ -236,36 +308,37 @@ if (!empty($aDivData) && sizeof($aDivData) > 0) {
                                <td class="center">
                                </td>
                                <td class="center">
-                                   <span ><b> <?php echo $aDivData[$sDivID]['div_name']; ?></b> </span>
+                                   <span > <?php echo $aDivData[$sDivID]['div_name']; ?> </span>
                                </td>
                                <td class="center">
-                                   <span ><b> <?php echo $aDivData[$sDivID]['ws_pre_balance']; ?></b> </span>
+                                   <span > <?php echo $aDivData[$sDivID]['ws_pre_balance']; ?> </span>
                                </td>
                                <td class="center">
-                                   <span > <b><?php echo $aDivData[$sDivID]['ws_current']; ?></b> </span>
+                                   <span > <?php echo $aDivData[$sDivID]['ws_current']; ?> </span>
                                </td>
                                <td class="center">
-                                   <span ><b> <?php echo $aDivData[$sDivID]['ws_total']; ?></b> </span>
+                                   <span > <?php echo $aDivData[$sDivID]['ws_total']; ?> </span>
                                </td>
                                <td class="center">
-                                   <span ><b> <?php echo $aDivData[$sDivID]['ws_summoned']; ?> </b></span>
+                                   <span > <?php echo $aDivData[$sDivID]['ws_summoned']; ?> </span>
                                </td>
                                <td class="center">
-                                   <span > <b><?php echo $aDivData[$sDivID]['ws_not_summoned']; ?></b></span>
+                                   <span > <?php echo $aDivData[$sDivID]['ws_not_summoned']; ?> </span>
                                </td>
                                <td class="center">
-                                   <span > <b><?php echo $aDivData[$sDivID]['ws_post']; ?></b> </span>
+                                   <span > <?php echo $aDivData[$sDivID]['ws_post']; ?> </span>
                                </td>
                                <td class="center">
-                                   <span > <b><?php echo $aDivData[$sDivID]['ws_balance']; ?> </b></span>
+                                   <span > <?php echo $aDivData[$sDivID]['ws_balance']; ?> </span>
                                </td>
                                <td class="center">
-                                   <span > <b><?php echo $aDivData[$sDivID]['ws_per']; ?> </b></span>
+                                   <span > <?php echo $aDivData[$sDivID]['ws_per']; ?> </span>
                                </td>
+                               <!--
                                <td class="center">
-                                   <span ><b> <?php echo $aDivData[$sDivID]['ws_per_balance']; ?> </b></span>
+                                   <span > <?php echo $aDivData[$sDivID]['ws_per_balance']; ?> </span>
                                </td>
-                               
+                                -->
                                <td class="center">
                                    
                                </td>
@@ -287,3 +360,11 @@ if (!empty($aDivData) && sizeof($aDivData) > 0) {
 <?php
 require_once 'footer.php';
 ?>
+<script>
+    function deleteRow(id) {
+        if (!confirm('Are you sure you want to delete this record?')) {
+            return;
+        }
+        window.location.href = "process_record_warrant_status.php?fun=del&id=" + id;
+    }
+</script>

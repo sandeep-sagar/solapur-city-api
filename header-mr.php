@@ -1,4 +1,15 @@
 <?php
+if (isset($_SERVER['HTTP_AUTH_TOKEN']) && !empty($_SERVER['HTTP_AUTH_TOKEN']) && $_SERVER['HTTP_AUTH_TOKEN'] == '7e4f9a2d1c3b8g5h6j0k2m4n7p9q1r') {
+} else {
+    header("Location: error.php");
+    exit;
+}
+session_start();
+if (!isset($_SESSION['user_id'])) {
+    header("Location: login.php");
+    exit;
+}
+//echo "<pre/>";print_r($_SESSION);
 require_once 'common_header.php';
 ?>
 <!DOCTYPE html>
@@ -61,13 +72,13 @@ require_once 'common_header.php';
             <!-- user dropdown starts -->
             <div class="btn-group pull-right">
                 <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
-                    <i class="glyphicon glyphicon-user"></i><span class="hidden-sm hidden-xs"> admin</span>
+                    <i class="glyphicon glyphicon-user"></i><span class="hidden-sm hidden-xs"> <?php echo $_SESSION['user_name'][$sCurrentLang]; ?></span>
                     <span class="caret"></span>
                 </button>
                 <ul class="dropdown-menu">
-                    <li><a href="#">Profile</a></li>
+                    <li><a href="#"><?php echo $_SESSION['user_name'][$sCurrentLang]; ?></a></li>
                     <li class="divider"></li>
-                    <li><a href="login.html">Logout</a></li>
+                    <li><a href="logout.php">Logout</a></li>
                 </ul>
             </div>
             <!-- user dropdown ends -->
@@ -200,6 +211,7 @@ require_once 'common_header.php';
                                 <li><a class="ajax-link" href="master_data_warrant_status.php"><i class="glyphicon glyphicon-list-alt"></i><span>  मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
+                        
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> वाहतूक शाखा माहिती </span></a>
                             <ul class="nav nav-pills nav-stacked">
@@ -207,6 +219,7 @@ require_once 'common_header.php';
                                 <li><a class="ajax-link" href="master_data_traffic_info.php"><i class="glyphicon glyphicon-list-alt"></i><span>मास्टर डेटा</span></a></li>
                             </ul>
                         </li>
+                        
                         <li class="accordion">
                             <a href="#"><i class="glyphicon "></i><span> पोलीस आयुक्त कार्यालयातील तक्रार अर्ज </span></a>
                             <ul class="nav nav-pills nav-stacked">

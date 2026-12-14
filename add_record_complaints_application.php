@@ -1,4 +1,5 @@
 <?php
+
 $defaultLang = 'mr-IN';
 $sCurrentLang = $_COOKIE["lang"] ?? $defaultLang;
 if ($sCurrentLang == 'en-US') {
@@ -9,16 +10,14 @@ if ($sCurrentLang == 'en-US') {
 require_once 'common-db-function.php';
 $dbConnect = new commonDbFunction();
 $sUserID = 1;
-//$aCrimeList = $dbConnect->getCrimeList();
 $aState = $dbConnect->getState();
 $sSelectedState = 1;
 $sSelectedDistrict = 3;
 $sSelectedPoliceStation = '';
 $aDistrict = $dbConnect->getDistrict($sSelectedState);
 $aPoliceStation = $dbConnect->getPoliceStation($sSelectedState, $sSelectedDistrict);
-
-$aLaw = $dbConnect->getLaw();
-
+//echo "<pre/>";print_r($aPoliceStation);exit;
+//$aLaw = $dbConnect->getLaw();
 //echo "<pre/>";
 //print_r($aState);
 ?>
@@ -27,19 +26,60 @@ $aLaw = $dbConnect->getLaw();
 <div>
     <ul class="breadcrumb">
         <li>
-            <a href="/">Home</a>
+            <a href="/"><?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['hm'][$sCurrentLang]; ?></a>
         </li>
         <li>
-            <a href="/">Add Complaints Application Record Entry Form</a>
+            <a href="/"><?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['bc-a'][$sCurrentLang]; ?></a>
         </li>
     </ul>
 </div>
 <div class=" row">
     <!-------- New Code Starts Here ----->
+    
+    <?php if(isset($oMessage) && !empty($oMessage)) {?>
+    <div class="box col-md-12">
+        <div class="box-inner">
+            <div class="box-header well">
+                <h2><i class="glyphicon glyphicon-bullhorn"></i> <?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['al'][$sCurrentLang]; ?></h2>
+
+                <div class="box-icon">
+                    <a href="#" class="btn btn-setting btn-round btn-default"><i
+                            class="glyphicon glyphicon-cog"></i></a>
+                    <a href="#" class="btn btn-minimize btn-round btn-default"><i
+                            class="glyphicon glyphicon-chevron-up"></i></a>
+                    <a href="#" class="btn btn-close btn-round btn-default"><i
+                            class="glyphicon glyphicon-remove"></i></a>
+                </div>
+            </div>
+            <div class="box-content alerts">
+                <?php 
+                if(isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'error') {
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                <div class="alert alert-danger">
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <?php echo $aRow[$sCurrentLang]; ?>
+                </div>
+                <?php 
+                    }
+                } else if (isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'success') { 
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                    <div class="alert alert-success">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <?php echo $aRow[$sCurrentLang]; ?>
+                    </div>
+                    <?php 
+                    }
+                }  ?>
+            </div>
+        </div>
+    </div>
+    <?php }  ?>
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-user"></i> Complaints Application Record Entry Form</h2>
+                <h2><i class="glyphicon glyphicon-user"></i> <?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['tl-a'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
@@ -48,41 +88,40 @@ $aLaw = $dbConnect->getLaw();
             <div class="box-content row">
                 <form id="frAddCrimRecord" role="form" action="process_record_complaints_application.php" method="post" enctype="multipart/form-data">
                     <input type="hidden" id="userid" name="userid" value="<?php echo $sUserID; ?>">
-                    <div class="form-group col-md-12">
-                        <hr>
-                        <h4>Complaints Application Record</h4>
-                        <hr>
-                    </div>
+                    <input type="hidden" id="fun" name="fun" value="add">
                     <div class="control-group">
                         <div class="form-group col-md-4">
-                            <label for="se_state">Crime State</label>
-                            <select name="se_state" id="se_state" data-rel="chosen" class="col-md-12" >
-                                <option value="">Select State</option>
+                            <label for="tg"><?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['ca_state'][$sCurrentLang]; ?></label>
+                            <input type="hidden" id="ca_state" name="ca_state" value="<?php echo $sSelectedState; ?>">
+                            <input type="hidden" id="ca_dist" name="ca_dist" value="<?php echo $sSelectedDistrict; ?>">
+                            <select name="tg" id="tg" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['state-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aState as $aRow) { 
                                     if ($aRow['state_id'] == $sSelectedState) { ?>
-                                        <option value="<?php echo $aRow['state_id']; ?>" selected><?php echo $aRow['state_name']; ?></option>
+                                        
+                                        <option value="<?php echo $aRow['state_id']; ?>" selected ><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                     <?php
                                     } else {
                                     ?>
-                                    <option value="<?php echo $aRow['state_id']; ?>"><?php echo $aRow['state_name']; ?></option>
+                                    <option value="<?php echo $aRow['state_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                 <?php } 
                                 }?>
                             </select>
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="se_dist">Crime District</label>
-                            <select name="se_dist" id="se_dist" data-rel="chosen" class="col-md-12" >
-                                <option value="">Select</option>
+                            <label for="tg-2"><?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['ca_dist'][$sCurrentLang]; ?></label>
+                            <select name="tg-2" id="tg-2" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['distict-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aDistrict as $aRow) {
                                     if ($aRow['dist_id'] == $sSelectedDistrict) {
                                         ?>
-                                        <option value="<?php echo $aRow['dist_id']; ?>" selected><?php echo $aRow['dist_name']; ?></option>
+                                        <option value="<?php echo $aRow['dist_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['dist_name'] : $aRow['dist_name_mr']; ?></option>
                                         <?php
                                     } else {
                                         ?>
-                                        <option value="<?php echo $aRow['dist_id']; ?>"><?php echo $aRow['dist_name']; ?></option>
+                                        <option value="<?php echo $aRow['dist_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['dist_name'] : $aRow['dist_name_mr']; ?></option>
                                         <?php
                                     }
                                 } ?>
@@ -90,53 +129,58 @@ $aLaw = $dbConnect->getLaw();
                         </div>
                         
                         <div class="form-group col-md-4">
-                            <label for="se_ps">Crime Police Station</label>
+                            <label for="ca_ps"><?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['ca_ps'][$sCurrentLang]; ?></label>
                             <?php if (!empty($sSelectedPoliceStation) && $sSelectedPoliceStation != '') { 
                                 ?>
-                                    <select name="se_ps" id="se_ps" data-rel="chosen" class="col-md-12" >    
+                                    <select name="ca_ps" id="ca_ps" data-rel="chosen" class="col-md-12" >    
                                 <?php
                             } else {?>
-                            <select name="se_ps" id="se_ps" data-rel="chosen" class="col-md-12" >
+                            <select name="ca_ps" id="ca_ps" data-rel="chosen" class="col-md-12" >
                                 <?php } ?>
-                                <option value="">Select</option>
+                                <option value=""><?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['ps-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aPoliceStation as $aRow) {
+                                    
                                     if ($aRow['ps_id'] == $sSelectedPoliceStation) {
                                         ?>
-                                        <option value="<?php echo $aRow['ps_id']; ?>" selected><?php echo $aRow['ps_name']; ?></option>
+                                        <option value="<?php echo $aRow['ps_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['ps_name'] : $aRow['ps_name_mr']; ?></option>
                                         <?php
                                     } else {
                                         ?>
-                                        <option value="<?php echo $aRow['ps_id']; ?>"><?php echo $aRow['ps_name']; ?></option>
+                                        <option value="<?php echo $aRow['ps_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['ps_name'] : $aRow['ps_name_mr']; ?></option>
                                         <?php
                                     }
                                 } ?>
                             </select>
                         </div>
+                        <div class="form-group col-md-4">
+                            <label for="ca_one_year"><?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['ca_one_year'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="ca_one_year" name="ca_one_year" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="ca_six_month"><?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['ca_six_month'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="ca_six_month" name="ca_six_month" placeholder="">
+                            
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="ca_three_month"><?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['ca_three_month'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="ca_three_month" name="ca_three_month" placeholder="">
+                            
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="ca_less_three_month"><?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['ca_less_three_month'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="ca_less_three_month" name="ca_less_three_month" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="ca_total"><?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['ca_total'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="ca_total" name="ca_total" placeholder="">
+                        </div>
                         
                         <div class="form-group col-md-4">
-                            <label for="se_closed">More Than 1 Year</label>
-                            <input type="text" class="form-control" id="se_closed" name="se_closed" placeholder="">
+                            <label for="ca_reg_date"><?php echo COMPLAINTS_APPLICATION_COLUMN_NAME['ca_reg_date'][$sCurrentLang]; ?></label>
+                            <input type="date" class="form-control" id="ca_reg_date" name="ca_reg_date" placeholder="">
                         </div>
-                        <div class="form-group col-md-4">
-                            <label for="se_prof">More Than 6 Month</label>
-                            <input type="text" class="form-control" id="se_prof" name="se_prof" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="se_release">More Than 3 Month</label>
-                            <input type="text" class="form-control" id="se_release" name="se_release" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="se_compromis">Less Than 6 Month</label>
-                            <input type="text" class="form-control" id="se_compromis" name="se_compromis" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="se_reg_date">Date</label>
-                            <input type="date" class="form-control" id="se_reg_date" name="se_reg_date" placeholder="">
-                        </div>
-
                     </div>
-
                     <div class="col-lg-12 col-md-12">
                         <div class="box-content">
                             <input type="submit" class="btn btn-success">
@@ -323,4 +367,3 @@ $(document).ready(function() {
  }
 
 </script>
-

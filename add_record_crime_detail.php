@@ -10,7 +10,6 @@ if ($sCurrentLang == 'en-US') {
 require_once 'common-db-function.php';
 $dbConnect = new commonDbFunction();
 $sUserID = 1;
-//$aCrimeList = $dbConnect->getCrimeList();
 $aState = $dbConnect->getState();
 $sSelectedState = 1;
 $sSelectedDistrict = 3;
@@ -19,111 +18,6 @@ $aDistrict = $dbConnect->getDistrict($sSelectedState);
 $aPoliceStation = $dbConnect->getPoliceStation($sSelectedState, $sSelectedDistrict);
 //echo "<pre/>";print_r($aPoliceStation);exit;
 //$aLaw = $dbConnect->getLaw();
-$aPage = array();
-$aPage = [
-    'hm' => [
-        'en-US' => 'Dashboard',
-        'mr-IN' => 'डॅशबोर्ड ',
-    ],
-    'al' => [
-        'en-US' => 'Notification',
-        'mr-IN' => 'सूचना ',
-    ],
-    'bc' => [
-        'en-US' => 'Criminal Details',
-        'mr-IN' => 'गुन्हेगारी तपशील',
-    ],
-    'title' => [
-        'en-US' => 'Add Criminal Details',
-        'mr-IN' => 'गुन्हेगारी तपशील जोडा',
-    ],
-    'tg1' => [
-        'en-US' => 'State',
-        'mr-IN' => 'राज्य',
-    ],
-    'tg2' => [
-        'en-US' => 'District',
-        'mr-IN' => 'जिल्हा',
-    ],
-    'tg3' => [
-        'en-US' => 'Police Station Name',
-        'mr-IN' => 'पोलीस स्टेशन नाव',
-    ],
-    'tg4' => [
-        'en-US' => 'Complaint Number',
-        'mr-IN' => 'गुन्हा रजि. नं',
-    ],
-    'tg5' => [
-        'en-US' => 'Crime Start Date/Time',
-        'mr-IN' => 'गुन्हा दाखल तारीख सुरू होण्याची वेळ',
-    ],
-    'tg6' => [
-        'en-US' => 'Crime End Date/Time',
-        'mr-IN' => 'गुन्हा दाखल तारीख समाप्तीची वेळ',
-    ],
-    'tg7' => [
-        'en-US' => 'Crime Address',
-        'mr-IN' => 'घटनास्थळ',
-    ],
-    'tg8' => [
-        'en-US' => 'Crime Langlatitude and longitude',
-        'mr-IN' => 'घटनास्थळाचा (LAT, LONG)',
-    ],
-    'tg9' => [
-        'en-US' => 'Crime Type',
-        'mr-IN' => 'गुन्ह्याचा प्रकार',
-    ],
-    'tg10' => [
-        'en-US' => 'Crime Law',
-        'mr-IN' => 'कायदा',
-    ],
-    'tg11' => [
-        'en-US' => 'Crime Details',
-        'mr-IN' => 'थोडक्यात माहिती',
-    ],
-    'tg12' => [
-        'en-US' => 'Arrested Count',
-        'mr-IN' => 'अटक आरोपी संख्या',
-    ],
-    'tg13' => [
-        'en-US' => 'Duration of Punishment',
-        'mr-IN' => 'शिक्षा कालावधी',
-    ],
-    'tg14' => [
-        'en-US' => 'Does E Saksh Done?',
-        'mr-IN' => 'ई-साक्ष माहिती भरणा झालेली आहे अथवा नाही',
-    ],
-    'tg15' => [
-        'en-US' => 'Criminal History',
-        'mr-IN' => 'आरोपी पूर्व इतिहास',
-    ],
-    'tg16' => [
-        'en-US' => 'Any Preventive Action Taken?',
-        'mr-IN' => 'प्रतिबंधक कार्यवाही',
-    ],
-    'tg17' => [
-        'en-US' => 'Any Other Sections',
-        'mr-IN' => 'इतर कलम',
-    ],
-    'tg18' => [
-        'en-US' => 'Any Other Law',
-        'mr-IN' => 'इतर सह कायदे',
-    ],
-    'tg19' => [
-        'en-US' => 'Crime Registration Date',
-        'mr-IN' => 'गुन्हा दाखल वेळ',
-    ]
-    
-];
-
-
-$aPage['tg21']['en-US'] = 'Select State';
-$aPage['tg21']['mr-IN'] = 'राज्य निवडा';
-$aPage['tg22']['en-US'] = 'Select District';
-$aPage['tg22']['mr-IN'] = 'जिल्हा निवडा';
-$aPage['tg23']['en-US'] = 'Select Police Station';
-$aPage['tg23']['mr-IN'] = 'पोलीस स्टेशन निवडा';
-
 //echo "<pre/>";
 //print_r($aState);
 ?>
@@ -132,10 +26,10 @@ $aPage['tg23']['mr-IN'] = 'पोलीस स्टेशन निवडा';
 <div>
     <ul class="breadcrumb">
         <li>
-            <a href="/">Home</a>
+            <a href="/"><?php echo CRIME_DETAIL_COLUMN_NAME['hm'][$sCurrentLang]; ?></a>
         </li>
         <li>
-            <a href="/"><?php echo $aPage['bc'][$sCurrentLang]; ?></a>
+            <a href="/"><?php echo CRIME_DETAIL_COLUMN_NAME['bc-a'][$sCurrentLang]; ?></a>
         </li>
     </ul>
 </div>
@@ -146,7 +40,7 @@ $aPage['tg23']['mr-IN'] = 'पोलीस स्टेशन निवडा';
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well">
-                <h2><i class="glyphicon glyphicon-bullhorn"></i> Alerts</h2>
+                <h2><i class="glyphicon glyphicon-bullhorn"></i> <?php echo CRIME_DETAIL_COLUMN_NAME['al'][$sCurrentLang]; ?></h2>
 
                 <div class="box-icon">
                     <a href="#" class="btn btn-setting btn-round btn-default"><i
@@ -185,7 +79,7 @@ $aPage['tg23']['mr-IN'] = 'पोलीस स्टेशन निवडा';
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-user"></i> <?php echo $aPage['title'][$sCurrentLang]; ?></h2>
+                <h2><i class="glyphicon glyphicon-user"></i> <?php echo CRIME_DETAIL_COLUMN_NAME['tl-a'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
@@ -195,23 +89,17 @@ $aPage['tg23']['mr-IN'] = 'पोलीस स्टेशन निवडा';
                 <form id="frAddCrimRecord" role="form" action="process_record_crime_detail.php" method="post" enctype="multipart/form-data">
                     <input type="hidden" id="userid" name="userid" value="<?php echo $sUserID; ?>">
                     <input type="hidden" id="fun" name="fun" value="add">
-                    <input type="hidden" id="tg1" name="tg1" value="<?php echo $sSelectedState; ?>">
-                    <input type="hidden" id="tg2" name="tg2" value="<?php echo $sSelectedDistrict; ?>">
-                    <!--
-                    <div class="form-group col-md-12">
-                        <hr>
-                        <h4><?php echo $aPage['title'][$sCurrentLang]; ?></h4>
-                        <hr>
-                    </div>
-                    -->
                     <div class="control-group">
                         <div class="form-group col-md-4">
-                            <label for="tg-1"><?php echo $aPage['tg1'][$sCurrentLang]; ?></label>
-                            <select name="tg-1" id="tg-1" data-rel="chosen" class="col-md-12" disabled>
-                                <option value=""><?php echo $aPage['tg21'][$sCurrentLang]; ?></option>
+                            <label for="tg"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_state'][$sCurrentLang]; ?></label>
+                            <input type="hidden" id="cmd_state" name="cmd_state" value="<?php echo $sSelectedState; ?>">
+                            <input type="hidden" id="cmd_dist" name="cmd_dist" value="<?php echo $sSelectedDistrict; ?>">
+                            <select name="tg" id="tg" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo CRIME_DETAIL_COLUMN_NAME['state-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aState as $aRow) { 
                                     if ($aRow['state_id'] == $sSelectedState) { ?>
+                                        
                                         <option value="<?php echo $aRow['state_id']; ?>" selected ><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                     <?php
                                     } else {
@@ -222,9 +110,9 @@ $aPage['tg23']['mr-IN'] = 'पोलीस स्टेशन निवडा';
                             </select>
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="tg-2"><?php echo $aPage['tg2'][$sCurrentLang]; ?></label>
+                            <label for="tg-2"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_dist'][$sCurrentLang]; ?></label>
                             <select name="tg-2" id="tg-2" data-rel="chosen" class="col-md-12" disabled>
-                                <option value=""><?php echo $aPage['tg22'][$sCurrentLang]; ?></option>
+                                <option value=""><?php echo CRIME_DETAIL_COLUMN_NAME['distict-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aDistrict as $aRow) {
                                     if ($aRow['dist_id'] == $sSelectedDistrict) {
@@ -241,15 +129,15 @@ $aPage['tg23']['mr-IN'] = 'पोलीस स्टेशन निवडा';
                         </div>
                         
                         <div class="form-group col-md-4">
-                            <label for="tg3"><?php echo $aPage['tg3'][$sCurrentLang]; ?></label>
+                            <label for="cmd_police_station"><?php echo CRIME_DETAIL_COLUMN_NAME['ps_name'][$sCurrentLang]; ?></label>
                             <?php if (!empty($sSelectedPoliceStation) && $sSelectedPoliceStation != '') { 
                                 ?>
-                                    <select name="tg3" id="tg3" data-rel="chosen" class="col-md-12" >    
+                                    <select name="cmd_police_station" id="cmd_police_station" data-rel="chosen" class="col-md-12" >    
                                 <?php
                             } else {?>
-                            <select name="tg3" id="tg3" data-rel="chosen" class="col-md-12" >
+                            <select name="cmd_police_station" id="cmd_police_station" data-rel="chosen" class="col-md-12" >
                                 <?php } ?>
-                                <option value=""><?php echo $aPage['tg23'][$sCurrentLang]; ?></option>
+                                <option value=""><?php echo CRIME_DETAIL_COLUMN_NAME['ps-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aPoliceStation as $aRow) {
                                     
@@ -265,75 +153,71 @@ $aPage['tg23']['mr-IN'] = 'पोलीस स्टेशन निवडा';
                                 } ?>
                             </select>
                         </div>
-                        
                         <div class="form-group col-md-4">
-                            <label for="tg4"><?php echo $aPage['tg4'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="tg4" name="tg4" placeholder="">
+                            <label for="cmd_complaint_number"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_complaint_number'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="cmd_complaint_number" name="cmd_complaint_number" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="tg5"><?php echo $aPage['tg5'][$sCurrentLang]; ?></label>
-                            <input type="datetime-local" class="form-control" id="tg5" name="tg5" placeholder="">
+                            <label for="cmd_start_date"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_start_date'][$sCurrentLang]; ?></label>
+                            <input type="datetime-local" class="form-control" id="cmd_start_date" name="cmd_start_date" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="tg6"><?php echo $aPage['tg6'][$sCurrentLang]; ?></label>
-                            <input type="datetime-local" class="form-control" id="tg6" name="tg6" placeholder="">
+                            <label for="cmd_end_date"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_end_date'][$sCurrentLang]; ?></label>
+                            <input type="datetime-local" class="form-control" id="cmd_end_date" name="cmd_end_date" placeholder="">
                         </div>
                         <div class="form-group col-md-12">
-                            <label for="tg7"><?php echo $aPage['tg7'][$sCurrentLang]; ?></label>
-                            <input type="textarea" class="form-control" id="tg7" name="tg7" placeholder="">
+                            <label for="cmd_place"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_place'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="cmd_place" name="cmd_place" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="tg8"><?php echo $aPage['tg8'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="tg8" name="tg8" placeholder="">
+                            <label for="cmd_lang"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_lang'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="cmd_lang" name="cmd_lang" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="tg9"><?php echo $aPage['tg9'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="tg9" name="tg9" placeholder="">
+                            <label for="cmd_type"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_type'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="cmd_type" name="cmd_type" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="tg10"><?php echo $aPage['tg10'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="tg10" name="tg10" placeholder="">
+                            <label for="cmd_law"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_law'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="cmd_law" name="cmd_law" placeholder="">
                         </div>
                         <div class="form-group col-md-12">
-                            <label for="tg11"><?php echo $aPage['tg11'][$sCurrentLang]; ?></label>
-                            <textarea class="form-control" id="tg11" name="tg11" placeholder="" placeholder="" rows="5"></textarea>
+                            <label for="cmd_details"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_details'][$sCurrentLang]; ?></label>
+                            <textarea class="form-control" id="cmd_details" name="cmd_details" placeholder=""  rows="5"></textarea>
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="tg12"><?php echo $aPage['tg12'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="tg12" name="tg12" placeholder="">
+                            <label for="cmd_arrested"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_arrested'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="cmd_arrested" name="cmd_arrested" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="tg13"><?php echo $aPage['tg13'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="tg13" name="tg13" placeholder="">
+                            <label for="cmd_punishment"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_punishment'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="cmd_punishment" name="cmd_punishment" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="tg14"><?php echo $aPage['tg14'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="tg14" name="tg14" placeholder="">
+                            <label for="cmd_e_saksh"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_e_saksh'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="cmd_e_saksh" name="cmd_e_saksh" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="tg15"><?php echo $aPage['tg15'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="tg15" name="tg15" placeholder="">
+                            <label for="cmd_history"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_history'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="cmd_history" name="cmd_history" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="tg16"><?php echo $aPage['tg16'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="tg16" name="tg16" placeholder="">
+                            <label for="cmd_preventive"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_preventive'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="cmd_preventive" name="cmd_preventive" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="tg17"><?php echo $aPage['tg17'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="tg17" name="tg17" placeholder="">
+                            <label for="cmd_other_serction"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_other_serction'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="cmd_other_serction" name="cmd_other_serction" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="tg18"><?php echo $aPage['tg18'][$sCurrentLang]; ?></label>
-                            <input type="text" class="form-control" id="tg18" name="tg18" placeholder="">
+                            <label for="cmd_other_law"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_other_law'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="cmd_other_law" name="cmd_other_law" placeholder="">
                         </div>
-                        
                         <div class="form-group col-md-4">
-                            <label for="tg19"><?php echo $aPage['tg19'][$sCurrentLang]; ?></label>
-                            <input type="date" class="form-control" id="tg19" name="tg19" placeholder="">
+                            <label for="cmd_crimereg_date"><?php echo CRIME_DETAIL_COLUMN_NAME['cmd_crimereg_date'][$sCurrentLang]; ?></label>
+                            <input type="date" class="form-control" id="cmd_crimereg_date" name="cmd_crimereg_date" placeholder="">
                         </div>
-
                     </div>
-
                     <div class="col-lg-12 col-md-12">
                         <div class="box-content">
                             <input type="submit" class="btn btn-success">
@@ -351,172 +235,3 @@ $aPage['tg23']['mr-IN'] = 'पोलीस स्टेशन निवडा';
 <?php
 require_once 'footer.php';
 ?>
-<script>
-$(document).ready(function() {
-
-    $("#criminalState").on("change",function () {
-        var stateId = $("#criminalState").val();
-        //alert("State Value got changed = State ID = " + stateId);
-        $.ajax({
-            type: "GET",
-            url: "common_function.php?fn=getstate&state=" + stateId,
-            dataType: 'json',
-            success: function(response){
-                $(".response").empty();
-                $.each(response, function(key, value){
-                    if (key === 'status') {
-                        success = 1;;
-                    } else if (key == 'data') {
-                        //var sDistrictOption = ('#crimesDist');
-                        $("#criminalDist").empty();
-                        $('<option value="">Select District</option>').appendTo("#criminalDist");
-                        $.each(value, function(key1, value1){
-                            //console.log(" Key = " + key1 + " District ID = " + value1['dist_id'] + "; Name = " + value1['dist_name']);
-                            $('<option value="' + value1['dist_id'] + '">' + value1['dist_name'] + '</option>').appendTo("#criminalDist");
-                            $('#criminalDist').prop('disabled', false);
-                            $("#criminalDist").trigger("chosen:updated");
-                        });
-                    }
-                });
-            }
-        });
-    });
-    $("#crimesDist").on("change",function () {
-        var stateId = $("#crimeState").val();
-        var distId = $("#crimesDist").val();
-        //alert("State Value got changed = State ID = " + stateId);
-        $.ajax({
-            type: "GET",
-            url: "common_function.php?fn=getps&state=" + stateId +"&dist=" + distId,
-            dataType: 'json',
-            success: function(response){
-                $(".response").empty();
-                $.each(response, function(key, value){
-                    if (key === 'status') {
-                        success = 1;;
-                    } else if (key == 'data') {
-                        //var sDistrictOption = ('#crimesDist');
-                        $("#policeStation").empty();
-                        $('<option value="">Select Police Station</option>').appendTo("#policeStation");
-                        $.each(value, function(key1, value1){
-                            //console.log(" Key = " + key1 + " District ID = " + value1['dist_id'] + "; Name = " + value1['dist_name']);
-                            $('<option value="' + value1['ps_id'] + '">' + value1['ps_name'] + '</option>').appendTo("#policeStation");
-                            $('#policeStation').prop('disabled', false);
-                            $("#policeStation").trigger("chosen:updated");
-                        });
-                    }
-                });
-            }
-        });
-    });
-    $("#crimeState").on("change",function () {
-        var stateId = $("#crimeState").val();
-        $("#policeStation").empty();
-        $('#policeStation').prop('disabled', true);
-        $("#policeStation").trigger("chosen:updated");
-        //alert("State Value got changed = State ID = " + stateId);
-        $.ajax({
-            type: "GET",
-            url: "common_function.php?fn=getstate&state=" + stateId,
-            dataType: 'json',
-            success: function(response){
-                $(".response").empty();
-                $.each(response, function(key, value){
-                    if (key === 'status') {
-                        success = 1;;
-                    } else if (key == 'data') {
-                        //var sDistrictOption = ('#crimesDist');
-                        $("#crimesDist").empty();
-                        $('<option value="">Select District</option>').appendTo("#crimesDist");
-                        $.each(value, function(key1, value1){
-                            //console.log(" Key = " + key1 + " District ID = " + value1['dist_id'] + "; Name = " + value1['dist_name']);
-                            $('<option value="' + value1['dist_id'] + '">' + value1['dist_name'] + '</option>').appendTo("#crimesDist");
-                            $('#crimesDist').prop('disabled', false);
-                            $("#crimesDist").trigger("chosen:updated");
-                        });
-                    }
-                });
-            }
-        });
-    });
-    $("#law").on("change",function () {
-        var lawId = $("#law").val();
-        $('#addLaw').prop('disabled', true);
-        $("#section").empty();
-        $("#section").trigger("chosen:updated");
-        //alert("State Value got changed = State ID = " + stateId);
-        $.ajax({
-            type: "GET",
-            url: "common_function.php?fn=getsection&law=" + lawId,
-            dataType: 'json',
-            success: function(response){
-                $(".response").empty();
-                $.each(response, function(key, value){
-                    if (key === 'status') {
-                        success = 1;;
-                    } else if (key == 'data') {
-                        //var sDistrictOption = ('#crimesDist');
-                        $("#section").empty();
-                        $("#sectionH").empty();
-                        $('<option value="">Select Section</option>').appendTo("#section");
-                        $.each(value, function(key1, value1){
-                            //console.log(" Key = " + key1 + " District ID = " + value1['dist_id'] + "; Name = " + value1['dist_name']);
-                            $('<option value="' + value1['section_id'] + '">' + value1['section_no'] + " - " +  value1['section_name'] + '</option>').appendTo("#section");
-                            $('<input type="hidden" id="section_' + value1['section_id'] +  '" value="' + value1['section_no'] + " - " +  value1['section_name'] +  '">').appendTo("#sectionH");
-                            $('#section').prop('disabled', false);
-                            $("#section").trigger("chosen:updated");
-                        });
-                    }
-                });
-            }
-        });
-    });
-    $("#section").on("change",function () {
-        var section = $("#section").val();
-        if (section != '' ) {
-            $('#addLaw').prop('disabled', false);
-        } else {
-            $('#addLaw').prop('disabled', true);
-        }
-
-    });
-    $("#addLaw").on("click",function () {
-        var lawId = $("#law").val();
-        var sectionId = $("#section").val();
-        var lawSelected = $("#law_" + lawId).val();
-        var sectionSelected = $("#section_" + sectionId).val();
-        //alert("Law Selected = " + lawSelected + ' Section Selected = ' + sectionSelected);
-        if (!document.getElementById("row_" + lawId + '_' + sectionId)) {
-            
-            var newRow = '<tr id="row_' + lawId + '_' + sectionId +'">' +
-                            '<td class="col-md-4">' +
-                                '<input type="text" class="form-control" id="law_selected_' + lawId + '" name="law_selected_' + lawId + '"  value="' + lawSelected + '" />' +
-                            '</td>' +
-                            '<td class="col-md-4"> ' +
-                                '<input type="text" class="form-control" id="section_selected_' + sectionId + '" name="section_selected_' + lawId + '_' + sectionId + '" value="' + sectionSelected + '"  /> ' +
-                            '</td>' +
-                            '<td class="col-md-4">' +
-                            '<button type="button" ID="removeLaw_' + lawId + '_' + sectionId +'" class="btn btn-danger" onclick="removeLaw('+sectionId +')">Delete</button>' +
-                            '</td> ' +
-                        '</tr>';
-            $('#law_section_table').append(newRow);
-        } else {
-            alert ("Section already added");
-        }
-    });
-    $("#criminalReligion").on("change",function () {
-        var criminalReligion = $("#criminalReligion").val();
-        if (criminalReligion == 'Other' ) {
-            $('#crimOther').show();
-        } else {
-            $('#crimOther').hide();
-        }
-    });
- });
-
- function removeLaw(id) {
-    //alert("Remove ID = " + id);
-    $("#row_1_" + id).remove();
- }
-
-</script>

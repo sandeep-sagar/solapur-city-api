@@ -1,11 +1,20 @@
 <?php
-require_once 'header.php';
+//session_start();
+
+$defaultLang = 'mr-IN';
+$sCurrentLang = $_COOKIE["lang"] ?? $defaultLang;
+if ($sCurrentLang == 'en-US') {
+    require_once 'header.php';
+} else {
+    require_once 'header-mr.php';
+}
+//require_once 'header.php';
 require_once 'common-db-function.php';
 $dbConnect = new commonDbFunction();
 $aNotice = $dbConnect->getNotice();
 $aRecentActivity = $dbConnect->getRecentActivity();
 //echo "<pre/>";
-//print_r($aRecentActivity);
+//print_r($_SESSION);
 ?>
 
 <!-- content starts -->

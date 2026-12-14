@@ -504,4 +504,148 @@ CREATE TABLE `crime_statistic_cmd` (
   PRIMARY KEY (`cs_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=0 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci
 
+
+
+CREATE TABLE `user` (
+  `u_id` int(10) NOT NULL AUTO_INCREMENT,
+  `u_name` varchar(20) NOT NULL,
+  `u_name_mr` varchar(20) NOT NULL,
+  `u_userid` varchar(20) NOT NULL,
+  `u_pass` varchar(20) NOT NULL,
+  `u_state` varchar(20) NOT NULL,
+  `u_'dist` varchar(20) NOT NULL,
+  `u_ps` varchar(20) NOT NULL,
+  `u_createdby` int(10) NOT NULL,
+  `u_status` enum('active','inactive') NOT NULL DEFAULT 'active',
+  `u_createdon` timestamp NOT NULL DEFAULT current_timestamp(),
+  `u_modifiedon` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`u_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=0 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+
+
+CREATE TABLE `user` (
+  `u_id` int(10) NOT NULL AUTO_INCREMENT,
+  `u_name` varchar(100) NOT NULL,
+  `u_name_mr` varchar(100) NOT NULL,
+  `u_userid` varchar(100) NOT NULL,
+  `u_pass` varchar(100) NOT NULL,
+  `u_state` int(10) NOT NULL,
+  `u_dist` int(10) NOT NULL,
+  `u_ps` int(10) NOT NULL,
+  `u_createdby` int(10) NOT NULL,
+  `u_status` enum('active','inactive') NOT NULL DEFAULT 'active',
+  `u_createdon` timestamp NOT NULL DEFAULT current_timestamp(),
+  `u_modifiedon` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`u_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=0 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+
+
+
+CREATE TABLE `traffic_info_cmd` (
+  `ti_id` int(10) NOT NULL AUTO_INCREMENT,
+  `ti_state` int(10) NOT NULL,
+  `ti_dist` int(10) NOT NULL,
+  `ti_ts_id` int(11) NOT NULL,
+  `ti_drunk_drive` int(10) NOT NULL,
+  `ti_kalam_18` int(10) NOT NULL,
+  `ti_wo_belt` int(10) NOT NULL,
+  `ti_triple_seat` int(10) NOT NULL,
+  `ti_wo_helmet` int(10) NOT NULL,
+  `ti_signal_jumpping` int(10) NOT NULL,
+  `ti_wo_license` int(10) NOT NULL,
+  `ti_wo_law` int(10) NOT NULL,
+  `ti_autoriksha` int(10) NOT NULL,
+  `ti_noparking` int(10) NOT NULL,
+  `ti_e_challan` int(10) NOT NULL,
+  `ti_e_challan_penalty` int(10) NOT NULL,
+  `ti_e_challan_unpaid` int(10) NOT NULL,
+  `ti_e_challan_unpaid_penalty` int(10) NOT NULL,
+  `ti_total` int(10) NOT NULL,
+  `ti_reg_date` date NOT NULL DEFAULT current_timestamp(),
+  `ti_createdby` int(10) NOT NULL,
+  `ti_status` enum('active','inactive') NOT NULL DEFAULT 'active',
+  `ti_createdon` timestamp NOT NULL DEFAULT current_timestamp(),
+  `ti_modifiedon` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`ti_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+
+
+
+
+CREATE TABLE `traffic_station` (
+  `ts_id` int(10) NOT NULL AUTO_INCREMENT,
+  `ts_name` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
+  `ts_name_mr` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
+  `ts_email` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
+  `ts_dist_id` int(10) NOT NULL,
+  `ts_state_id` int(10) NOT NULL,
+  `ts_div_id` int(10) NOT NULL,
+  `ts_createdby` int(10) NOT NULL,
+  `ts_status` enum('active','inactive') NOT NULL DEFAULT 'active',
+  `ts_createdon` timestamp NOT NULL DEFAULT current_timestamp(),
+  `ts_modifiedon` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`ts_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=0 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+
+
+   private $sTrafficStation = 'traffic_station';
+    private $sTrafficInfoCMD = 'traffic_info_cmd';
+
 cp.solapur@maha
+
+
+
+$@and##p&&3342
+
+S@and##p&&3342
+
+mysql 
+username : solapur_city_api
+passworkd : 
+
+
+CREATE USER IF NOT EXISTS 'caa_app'@'localhost' IDENTIFIED BY 'S@and##p&&3342';
+
+ALTER USER 'caa_app'@'localhost' IDENTIFIED BY 'S@and##p&&3342';
+
+GRANT ALL PRIVILEGES ON caa.* TO 'caa_app'@'localhost';
+
+FLUSH PRIVILEGES;
+EXIT;
+
+
+
+
+
+
+
+
+
+username : cp.solapur@mahapolice.gov.in
+password : CP@@$@la9u#$3
+
+https://auth.hostinger.com/in/login?redirect_url=https%3A%2F%2Fhpanel.hostinger.com%2Fvps%2F2215489%2Fsettings%2Fip-address
+username : sandeep.s.sagar@gmail.com
+password : S@and##p&&3342
+
+
+
+9423141617
+sharma 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+28a6da8a7422d08f6481d56aedf2f964

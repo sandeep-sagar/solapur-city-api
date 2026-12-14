@@ -120,7 +120,7 @@ function updateRecord() {
         }
     }
     setcookie("msg", base64_encode(json_encode($aMsg)));
-    header("Location: " .BASE_URL. "/add_record_missing.php");
+    header("Location: " .BASE_URL. "/master_data_missing.php");
     die();
 }
 function deleteRecord() {

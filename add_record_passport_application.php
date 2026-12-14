@@ -1,4 +1,5 @@
 <?php
+
 $defaultLang = 'mr-IN';
 $sCurrentLang = $_COOKIE["lang"] ?? $defaultLang;
 if ($sCurrentLang == 'en-US') {
@@ -9,16 +10,14 @@ if ($sCurrentLang == 'en-US') {
 require_once 'common-db-function.php';
 $dbConnect = new commonDbFunction();
 $sUserID = 1;
-//$aCrimeList = $dbConnect->getCrimeList();
 $aState = $dbConnect->getState();
 $sSelectedState = 1;
 $sSelectedDistrict = 3;
 $sSelectedPoliceStation = '';
 $aDistrict = $dbConnect->getDistrict($sSelectedState);
 $aPoliceStation = $dbConnect->getPoliceStation($sSelectedState, $sSelectedDistrict);
-
-$aLaw = $dbConnect->getLaw();
-
+//echo "<pre/>";print_r($aPoliceStation);exit;
+//$aLaw = $dbConnect->getLaw();
 //echo "<pre/>";
 //print_r($aState);
 ?>
@@ -27,19 +26,60 @@ $aLaw = $dbConnect->getLaw();
 <div>
     <ul class="breadcrumb">
         <li>
-            <a href="/">Home</a>
+            <a href="/"><?php echo PASSPORT_APPLICATION_COLUMN_NAME['hm'][$sCurrentLang]; ?></a>
         </li>
         <li>
-            <a href="/">Passport Application Record Entry Form</a>
+            <a href="/"><?php echo PASSPORT_APPLICATION_COLUMN_NAME['bc-a'][$sCurrentLang]; ?></a>
         </li>
     </ul>
 </div>
 <div class=" row">
     <!-------- New Code Starts Here ----->
+    
+    <?php if(isset($oMessage) && !empty($oMessage)) {?>
+    <div class="box col-md-12">
+        <div class="box-inner">
+            <div class="box-header well">
+                <h2><i class="glyphicon glyphicon-bullhorn"></i> <?php echo PASSPORT_APPLICATION_COLUMN_NAME['al'][$sCurrentLang]; ?></h2>
+
+                <div class="box-icon">
+                    <a href="#" class="btn btn-setting btn-round btn-default"><i
+                            class="glyphicon glyphicon-cog"></i></a>
+                    <a href="#" class="btn btn-minimize btn-round btn-default"><i
+                            class="glyphicon glyphicon-chevron-up"></i></a>
+                    <a href="#" class="btn btn-close btn-round btn-default"><i
+                            class="glyphicon glyphicon-remove"></i></a>
+                </div>
+            </div>
+            <div class="box-content alerts">
+                <?php 
+                if(isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'error') {
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                <div class="alert alert-danger">
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <?php echo $aRow[$sCurrentLang]; ?>
+                </div>
+                <?php 
+                    }
+                } else if (isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'success') { 
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                    <div class="alert alert-success">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <?php echo $aRow[$sCurrentLang]; ?>
+                    </div>
+                    <?php 
+                    }
+                }  ?>
+            </div>
+        </div>
+    </div>
+    <?php }  ?>
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-user"></i> Passport Application Record Entry Form</h2>
+                <h2><i class="glyphicon glyphicon-user"></i> <?php echo PASSPORT_APPLICATION_COLUMN_NAME['tl-a'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
@@ -48,41 +88,40 @@ $aLaw = $dbConnect->getLaw();
             <div class="box-content row">
                 <form id="frAddCrimRecord" role="form" action="process_record_passport_application.php" method="post" enctype="multipart/form-data">
                     <input type="hidden" id="userid" name="userid" value="<?php echo $sUserID; ?>">
-                    <div class="form-group col-md-12">
-                        <hr>
-                        <h4>Passport Application Record</h4>
-                        <hr>
-                    </div>
+                    <input type="hidden" id="fun" name="fun" value="add">
                     <div class="control-group">
                         <div class="form-group col-md-4">
-                            <label for="se_state">Crime State</label>
-                            <select name="se_state" id="se_state" data-rel="chosen" class="col-md-12" >
-                                <option value="">Select State</option>
+                            <label for="tg"><?php echo PASSPORT_APPLICATION_COLUMN_NAME['pa_state'][$sCurrentLang]; ?></label>
+                            <input type="hidden" id="pa_state" name="pa_state" value="<?php echo $sSelectedState; ?>">
+                            <input type="hidden" id="pa_dist" name="pa_dist" value="<?php echo $sSelectedDistrict; ?>">
+                            <select name="tg" id="tg" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo PASSPORT_APPLICATION_COLUMN_NAME['state-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aState as $aRow) { 
                                     if ($aRow['state_id'] == $sSelectedState) { ?>
-                                        <option value="<?php echo $aRow['state_id']; ?>" selected><?php echo $aRow['state_name']; ?></option>
+                                        
+                                        <option value="<?php echo $aRow['state_id']; ?>" selected ><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                     <?php
                                     } else {
                                     ?>
-                                    <option value="<?php echo $aRow['state_id']; ?>"><?php echo $aRow['state_name']; ?></option>
+                                    <option value="<?php echo $aRow['state_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                 <?php } 
                                 }?>
                             </select>
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="se_dist">Crime District</label>
-                            <select name="se_dist" id="se_dist" data-rel="chosen" class="col-md-12" >
-                                <option value="">Select</option>
+                            <label for="tg-2"><?php echo PASSPORT_APPLICATION_COLUMN_NAME['pa_dist'][$sCurrentLang]; ?></label>
+                            <select name="tg-2" id="tg-2" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo PASSPORT_APPLICATION_COLUMN_NAME['distict-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aDistrict as $aRow) {
                                     if ($aRow['dist_id'] == $sSelectedDistrict) {
                                         ?>
-                                        <option value="<?php echo $aRow['dist_id']; ?>" selected><?php echo $aRow['dist_name']; ?></option>
+                                        <option value="<?php echo $aRow['dist_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['dist_name'] : $aRow['dist_name_mr']; ?></option>
                                         <?php
                                     } else {
                                         ?>
-                                        <option value="<?php echo $aRow['dist_id']; ?>"><?php echo $aRow['dist_name']; ?></option>
+                                        <option value="<?php echo $aRow['dist_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['dist_name'] : $aRow['dist_name_mr']; ?></option>
                                         <?php
                                     }
                                 } ?>
@@ -90,57 +129,58 @@ $aLaw = $dbConnect->getLaw();
                         </div>
                         
                         <div class="form-group col-md-4">
-                            <label for="se_ps">Crime Police Station</label>
+                            <label for="pa_ps"><?php echo PASSPORT_APPLICATION_COLUMN_NAME['pa_ps'][$sCurrentLang]; ?></label>
                             <?php if (!empty($sSelectedPoliceStation) && $sSelectedPoliceStation != '') { 
                                 ?>
-                                    <select name="se_ps" id="se_ps" data-rel="chosen" class="col-md-12" >    
+                                    <select name="pa_ps" id="pa_ps" data-rel="chosen" class="col-md-12" >    
                                 <?php
                             } else {?>
-                            <select name="se_ps" id="se_ps" data-rel="chosen" class="col-md-12" >
+                            <select name="pa_ps" id="pa_ps" data-rel="chosen" class="col-md-12" >
                                 <?php } ?>
-                                <option value="">Select</option>
+                                <option value=""><?php echo PASSPORT_APPLICATION_COLUMN_NAME['ps-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aPoliceStation as $aRow) {
+                                    
                                     if ($aRow['ps_id'] == $sSelectedPoliceStation) {
                                         ?>
-                                        <option value="<?php echo $aRow['ps_id']; ?>" selected><?php echo $aRow['ps_name']; ?></option>
+                                        <option value="<?php echo $aRow['ps_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['ps_name'] : $aRow['ps_name_mr']; ?></option>
                                         <?php
                                     } else {
                                         ?>
-                                        <option value="<?php echo $aRow['ps_id']; ?>"><?php echo $aRow['ps_name']; ?></option>
+                                        <option value="<?php echo $aRow['ps_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['ps_name'] : $aRow['ps_name_mr']; ?></option>
                                         <?php
                                     }
                                 } ?>
                             </select>
                         </div>
+                        <div class="form-group col-md-4">
+                            <label for="pa_seven_days"><?php echo PASSPORT_APPLICATION_COLUMN_NAME['pa_seven_days'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="pa_seven_days" name="pa_seven_days" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="pa_fifteen_days"><?php echo PASSPORT_APPLICATION_COLUMN_NAME['pa_fifteen_days'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="pa_fifteen_days" name="pa_fifteen_days" placeholder="">
+                            
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="pa_one_month"><?php echo PASSPORT_APPLICATION_COLUMN_NAME['pa_one_month'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="pa_one_month" name="pa_one_month" placeholder="">
+                            
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="pa_total_waiting"><?php echo PASSPORT_APPLICATION_COLUMN_NAME['pa_total_waiting'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="pa_total_waiting" name="pa_total_waiting" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="pa_total_received"><?php echo PASSPORT_APPLICATION_COLUMN_NAME['pa_total_received'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="pa_total_received" name="pa_total_received" placeholder="">
+                        </div>
                         
                         <div class="form-group col-md-4">
-                            <label for="se_closed">Under 7 Days</label>
-                            <input type="text" class="form-control" id="se_closed" name="se_closed" placeholder="">
+                            <label for="pa_reg_date"><?php echo PASSPORT_APPLICATION_COLUMN_NAME['pa_reg_date'][$sCurrentLang]; ?></label>
+                            <input type="date" class="form-control" id="pa_reg_date" name="pa_reg_date" placeholder="">
                         </div>
-                        <div class="form-group col-md-4">
-                            <label for="se_prof">Under 15 Days</label>
-                            <input type="text" class="form-control" id="se_prof" name="se_prof" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="se_release">Under 30 Days</label>
-                            <input type="text" class="form-control" id="se_release" name="se_release" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="se_compromis">Total Waiting</label>
-                            <input type="text" class="form-control" id="se_compromis" name="se_compromis" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="se_received">Total Application Received</label>
-                            <input type="text" class="form-control" id="se_received" name="se_received" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="se_reg_date">Date</label>
-                            <input type="date" class="form-control" id="se_reg_date" name="se_reg_date" placeholder="">
-                        </div>
-
                     </div>
-
                     <div class="col-lg-12 col-md-12">
                         <div class="box-content">
                             <input type="submit" class="btn btn-success">

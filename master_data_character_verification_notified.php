@@ -1,4 +1,18 @@
 <?php
+//echo "<pre/>";
+//print_r($_SERVER);HTTP_AUTH_TOKEN
+if (isset($_REQUEST['sdate']) && !empty($_REQUEST['sdate']) )  {
+    $sDate = (trim($_REQUEST['sdate']));
+} else {
+    $sDate = date('Y-m-d');
+}
+
+if (isset($_REQUEST['edate']) && !empty($_REQUEST['edate']) )  {
+    $eDate = (trim($_REQUEST['edate']));
+} else {
+    $eDate = date('Y-m-d');
+}
+
 $defaultLang = 'mr-IN';
 $sCurrentLang = $_COOKIE["lang"] ?? $defaultLang;
 if ($sCurrentLang == 'en-US') {
@@ -8,22 +22,11 @@ if ($sCurrentLang == 'en-US') {
 }
 require_once 'common-db-function.php';
 $dbConnect = new commonDbFunction();
-$aCrime = $dbConnect->getCnDataCMD();
+$aCrime = $dbConnect->getCnDataCMD($sDate, $eDate);
 //$aCrime = $dbConnect->getCrimeData();
 //echo "<pre/>";print_r($aCrime); exit;
-$aYear = array();
 
-foreach ($aCrime as $aRowCr) {
-    //print_r($aRowCr);
-    $aYearTemp = $aPoliceStationTemp = array();
-    $aYearTemp = explode('-', $aRowCr['cn_reg_date']);
-    if (!isset($aYear[$aYearTemp[0]])) {
-        $aYear[$aYearTemp[0]] = 0;
-    }
-    $aYear[$aYearTemp[0]]++;
-   
-}
-
+//echo "<pre/>";print_r($aDiv);print_r($aDivData); exit;
 
 ?>
 
@@ -31,36 +34,79 @@ foreach ($aCrime as $aRowCr) {
 <div>
     <ul class="breadcrumb">
         <li>
-            <a href="#">Home</a>
+            <a href="#"><?php echo CHARACTER_VERIFICATION_NOTIFIED_COLUMN_NAME['hm'][$sCurrentLang]; ?></a>
         </li>
         <li>
-            <a href="#">Character Verification Notified Master Data</a>
+            <a href="#"><?php echo CHARACTER_VERIFICATION_NOTIFIED_COLUMN_NAME['bc-m'][$sCurrentLang]; ?></a>
         </li>
     </ul>
 </div>
 <div class=" row">
     <!-------- New Code Starts Here ----->
+    <?php if(isset($oMessage) && !empty($oMessage)) {?>
+    <div class="box col-md-12">
+        <div class="box-inner">
+            <div class="box-header well">
+                <h2><i class="glyphicon glyphicon-bullhorn"></i> <?php echo CHARACTER_VERIFICATION_NOTIFIED_COLUMN_NAME['al'][$sCurrentLang]; ?></h2>
+
+                <div class="box-icon">
+                    <a href="#" class="btn btn-setting btn-round btn-default"><i
+                            class="glyphicon glyphicon-cog"></i></a>
+                    <a href="#" class="btn btn-minimize btn-round btn-default"><i
+                            class="glyphicon glyphicon-chevron-up"></i></a>
+                    <a href="#" class="btn btn-close btn-round btn-default"><i
+                            class="glyphicon glyphicon-remove"></i></a>
+                </div>
+            </div>
+            <div class="box-content alerts">
+                <?php 
+                if(isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'error') {
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                <div class="alert alert-danger">
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <?php echo $aRow[$sCurrentLang]; ?>
+                </div>
+                <?php 
+                    }
+                } else if (isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'success') { 
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                    <div class="alert alert-success">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <?php echo $aRow[$sCurrentLang]; ?>
+                    </div>
+                    <?php 
+                    }
+                }  ?>
+            </div>
+        </div>
+    </div>
+    <?php }  ?>
+    
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-filter"></i> Filter</h2>
+                <h2><i class="glyphicon glyphicon-filter"></i> <?php echo CHARACTER_VERIFICATION_NOTIFIED_COLUMN_NAME['fl'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
                 </div>
             </div>
             <div class="box-content row">
-                <div class="col-lg-4 col-md-4">
-                    <div class="box-content">
-                        <div class="col-md-12"> <h4>Year</h4></div>
-                        <?php if (isset($aYear) && !empty($aYear) && sizeof($aYear) > 0) {
-                            foreach($aYear as $sIndex => $sRowYear) {
-                            ?>
-                            <button class="btn btn-default button_mr"><?php echo $sIndex; ?></button>
-                        <?php
-                            }
-                        } ?>
-                        
+                <form id="frAddCrimRecord" role="form" action="master_data_character_verification_notified.php" method="post" enctype="multipart/form-data">
+                <div class="control-group">
+                    <div class="col-lg-12 col-md-12">
+                        <div class="box-content">
+                            <div class="form-group col-md-4">
+                                <label for="sdate"><h4><?php echo CHARACTER_VERIFICATION_NOTIFIED_COLUMN_NAME['fl-sd'][$sCurrentLang]; ?></h4></label>
+                                <input type="date" class="form-control" id="sdate" name="sdate" placeholder="" value="<?php echo $sDate; ?>">
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label for="edate"><h4><?php echo CHARACTER_VERIFICATION_NOTIFIED_COLUMN_NAME['fl-ed'][$sCurrentLang]; ?></h4></label>
+                                <input type="date" class="form-control" id="edate" name="edate" placeholder="" value="<?php echo $eDate; ?>">
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="col-lg-12 col-md-12">
@@ -69,6 +115,7 @@ foreach ($aCrime as $aRowCr) {
                     <input type="reset" class="btn btn-default">
                     </div>
                 </div>
+                </form>
             </div>
         </div>
     </div>
@@ -79,8 +126,9 @@ foreach ($aCrime as $aRowCr) {
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-user"></i> Character Verification Notified Service Record</h2>
+                <h2><i class="glyphicon glyphicon-user"></i> <?php echo CHARACTER_VERIFICATION_NOTIFIED_COLUMN_NAME['tl-m'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
+                    <a href="download_csv.php?fun=cn&sdate=<?php echo $sDate; ?>&edate=<?php echo $eDate; ?>" class="btn btn-setting btn-round btn-default"><i class="glyphicon glyphicon-download-alt"></i></a>
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
                 </div>
@@ -90,26 +138,26 @@ foreach ($aCrime as $aRowCr) {
                     <table class="table table-striped table-bordered bootstrap-datatable datatable responsive">
                         <thead>
                         <tr>
-                            <th>Date</th>
-                            <th>Notified Service Name</th>
-                            <th>Notified Service Duration</th>
-                            <th>Total Received</th>
-                            <th>Total Output</th>
-                            <th>Total Pending</th>
+                            <th><?php echo CHARACTER_VERIFICATION_NOTIFIED_COLUMN_NAME['cn_reg_date'][$sCurrentLang]; ?></th>
+                            <th><?php echo CHARACTER_VERIFICATION_NOTIFIED_COLUMN_NAME['cn_name'][$sCurrentLang]; ?></th>
+                            <th><?php echo CHARACTER_VERIFICATION_NOTIFIED_COLUMN_NAME['cn_dura'][$sCurrentLang]; ?></th>
+                            <th><?php echo CHARACTER_VERIFICATION_NOTIFIED_COLUMN_NAME['cn_total_rec'][$sCurrentLang]; ?></th>
+                            <th><?php echo CHARACTER_VERIFICATION_NOTIFIED_COLUMN_NAME['cn_total_op'][$sCurrentLang]; ?></th>
+                            <th><?php echo CHARACTER_VERIFICATION_NOTIFIED_COLUMN_NAME['cn_total_pend'][$sCurrentLang]; ?></th>
+                            
                         </tr>
                         </thead>
                         <tbody>
                             <?php
                             //print_r($aCrime);
                             foreach($aCrime as $row) {
-                            //print_r($row);
                             //print_r($aImage);
                             ?>
                            <tr role="row">
                                <td class="center">
-                                   <a href="view_record_character_verification_notified.php?id=<?php echo $row['cn_id']; ?>">
+                                   <span>
                                        <?php echo $row['cn_reg_date']; ?>
-                                   </a>
+                                    </span>
                                </td>
                                <td class="center">
                                    <span > <?php echo $row['cn_name']; ?> </span>
@@ -128,11 +176,13 @@ foreach ($aCrime as $aRowCr) {
                                </td>
                                
                                <td class="center">
-                                   <a href="edit_record_character_verification_notified.php?id=<?php echo $row['cn_id'] ?>" class="btn btn-warning">
+                                   <!--
+                                    <a href="edit_summons_status_record.php?id=<?php echo $row['cn_id'] ?>" class="btn btn-info">
                                        <i class="glyphicon glyphicon-edit icon-white"></i>
                                        
                                    </a>
-                                   <a href="edit_record_character_verification_notified.php?id=<?php echo $row['cn_id'] ?>" class="btn btn-danger  btn-setting" >
+-->
+                                   <a href="#" class="btn btn-warning  btn-setting" onClick="deleteRow(<?php echo $row['cn_id'];?>)">
                                        <i class="glyphicon glyphicon-trash icon-white"></i>
                                        
                                    </a>
@@ -154,3 +204,11 @@ foreach ($aCrime as $aRowCr) {
 <?php
 require_once 'footer.php';
 ?>
+<script>
+    function deleteRow(id) {
+        if (!confirm('Are you sure you want to delete this record?')) {
+            return;
+        }
+        window.location.href = "process_record_character_verification_notified.php?fun=del&id=" + id;
+    }
+</script>

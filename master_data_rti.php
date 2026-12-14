@@ -1,4 +1,22 @@
-<?php
+<?php 
+if (isset($_REQUEST['sdate']) && !empty($_REQUEST['sdate']) )  {
+    $sDate = (trim($_REQUEST['sdate']));
+} else {
+    $sDate = date('Y-m-d');
+}
+
+if (isset($_REQUEST['edate']) && !empty($_REQUEST['edate']) )  {
+    $eDate = (trim($_REQUEST['edate']));
+} else {
+    $eDate = date('Y-m-d');
+}
+
+if (isset($_REQUEST['pstation']) && !empty($_REQUEST['pstation']) )  {
+    $pStation = (trim($_REQUEST['pstation']));
+} else {
+    $pStation = '';
+}
+
 $defaultLang = 'mr-IN';
 $sCurrentLang = $_COOKIE["lang"] ?? $defaultLang;
 if ($sCurrentLang == 'en-US') {
@@ -8,63 +26,19 @@ if ($sCurrentLang == 'en-US') {
 }
 require_once 'common-db-function.php';
 $dbConnect = new commonDbFunction();
-$aCrime = $dbConnect->getRTIDataCMD();
-//$aCrime = $dbConnect->getCrimeData();
+$aCrime = $dbConnect->getRTIDataCMD($sDate, $eDate, $pStation);
 //echo "<pre/>";print_r($aCrime); exit;
 $aYear = $aPoliceStation = array();
 
 foreach ($aCrime as $aRowCr) {
     //print_r($aRowCr);
-    $aYearTemp = $aPoliceStationTemp = array();
-    $aYearTemp = explode('-', $aRowCr['rc_reg_date']);
-    if (!isset($aYear[$aYearTemp[0]])) {
-        $aYear[$aYearTemp[0]] = 0;
-    }
-    $aYear[$aYearTemp[0]]++;
-    
-   if (!isset($aPoliceStation[$aRowCr['ro_name']])) {
+    if (!isset($aPoliceStation[$aRowCr['ro_name']])) {
         $aPoliceStation[$aRowCr['ro_name']]['id'] = $aRowCr['ro_id'];
         $aPoliceStation[$aRowCr['ro_name']]['en-US'] = $aRowCr['ro_name'];
         $aPoliceStation[$aRowCr['ro_name']]['mr-IN'] = $aRowCr['ro_name_mr'];
     } 
-   
 }
-//echo "<pre/>";print_r($aPoliceStation); exit;
-$aLaw = $dbConnect->getLaw();
-$aPage = array();
-$aPage['hm']['en-US'] = 'Dashboard';
-$aPage['hm']['mr-IN'] = 'डॅशबोर्ड';
-$aPage['title']['en-US'] = 'CP Office RTI Application Master Data';
-$aPage['title']['mr-IN'] = 'जनशासकीय माहिती अधिकार मास्टर डेटा';
-$aPage['tg1']['en-US'] = 'State';
-$aPage['tg1']['mr-IN'] = 'राज्य';
-$aPage['tg2']['en-US'] = 'District';
-$aPage['tg2']['mr-IN'] = 'जिल्हा';
-$aPage['tg3']['en-US'] = 'Office Name';
-$aPage['tg3']['mr-IN'] = 'कार्यालयाचे नाव';
-$aPage['tg4']['en-US'] = 'Received Last Month';
-$aPage['tg4']['mr-IN'] = 'मागील महिना प्राप्त';
-$aPage['tg5']['en-US'] = 'Total Output Till Last Month';
-$aPage['tg5']['mr-IN'] = 'निकाली काढलेल्या मा. अधि. अर्जाची संख्या';
-$aPage['tg6']['en-US'] = 'Total RTI Info Provided Till Last Month';
-$aPage['tg6']['mr-IN'] = 'माहिती उपलब्ध करून देण्यात आलेल्या मा. अधि. अर्जांची संख्या';
-$aPage['tg7']['en-US'] = 'Total RTI Info Not-Provided Till Last Month';
-$aPage['tg7']['mr-IN'] = 'माहिती नाकारण्यात आलेल्या मा. अधि. अर्जांची संख्या';
-$aPage['tg8']['en-US'] = 'Total Pending RTI';
-$aPage['tg8']['mr-IN'] = 'प्रलंबित अर्जांची संख्या';
-$aPage['tg9']['en-US'] = 'RTI Denial Reason';
-$aPage['tg9']['mr-IN'] = 'अधिनियमातील कोणत्या कलमान्वये माहिती नाकारली आहे';
-$aPage['tg10']['en-US'] = 'Amount Received For RTI';
-$aPage['tg10']['mr-IN'] = 'माहितीपोटी जमा झालेली रक्कम';
-$aPage['tg13']['en-US'] = 'Date';
-$aPage['tg13']['mr-IN'] = 'तारीख';
 
-$aPage['tg14']['en-US'] = 'Select State';
-$aPage['tg14']['mr-IN'] = 'राज्य निवडा';
-$aPage['tg15']['en-US'] = 'Select District';
-$aPage['tg15']['mr-IN'] = 'जिल्हा निवडा';
-$aPage['tg16']['en-US'] = 'Select Office';
-$aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
 
 ?>
 
@@ -72,48 +46,95 @@ $aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
 <div>
     <ul class="breadcrumb">
         <li>
-            <a href="index.php"><?php echo $aPage['hm'][$sCurrentLang]; ?></a>
+            <a href="#"><?php echo RTI_COLUMN_NAME['hm'][$sCurrentLang]; ?></a>
         </li>
         <li>
-            <a href="#"><?php echo $aPage['title'][$sCurrentLang]; ?></a>
+            <a href="#"><?php echo RTI_COLUMN_NAME['bc-m'][$sCurrentLang]; ?></a>
         </li>
     </ul>
 </div>
 <div class=" row">
     <!-------- New Code Starts Here ----->
+    <?php if(isset($oMessage) && !empty($oMessage)) {?>
+    <div class="box col-md-12">
+        <div class="box-inner">
+            <div class="box-header well">
+                <h2><i class="glyphicon glyphicon-bullhorn"></i> <?php echo RTI_COLUMN_NAME['al'][$sCurrentLang]; ?></h2>
+
+                <div class="box-icon">
+                    <a href="#" class="btn btn-setting btn-round btn-default"><i
+                            class="glyphicon glyphicon-cog"></i></a>
+                    <a href="#" class="btn btn-minimize btn-round btn-default"><i
+                            class="glyphicon glyphicon-chevron-up"></i></a>
+                    <a href="#" class="btn btn-close btn-round btn-default"><i
+                            class="glyphicon glyphicon-remove"></i></a>
+                </div>
+            </div>
+            <div class="box-content alerts">
+                <?php 
+                if(isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'error') {
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                <div class="alert alert-danger">
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <?php echo $aRow[$sCurrentLang]; ?>
+                </div>
+                <?php 
+                    }
+                } else if (isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'success') { 
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                    <div class="alert alert-success">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <?php echo $aRow[$sCurrentLang]; ?>
+                    </div>
+                    <?php 
+                    }
+                }  ?>
+            </div>
+        </div>
+    </div>
+    <?php }  ?>
+    
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-filter"></i> Filter</h2>
+                <h2><i class="glyphicon glyphicon-filter"></i> <?php echo RTI_COLUMN_NAME['fl'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
                 </div>
             </div>
             <div class="box-content row">
-                <div class="col-lg-4 col-md-4">
-                    <div class="box-content">
-                        <div class="col-md-12"> <h4>Year</h4></div>
-                        <?php if (isset($aYear) && !empty($aYear) && sizeof($aYear) > 0) {
-                            foreach($aYear as $sIndex => $sRowYear) {
-                            ?>
-                            <button class="btn btn-default button_mr"><?php echo $sIndex; ?></button>
-                        <?php
-                            }
-                        } ?>
-                        
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-4">
-                    <div class="box-content">
-                        <div class="col-md-12"> <h4>Office Name</h4></div>
-                        <?php if (isset($aPoliceStation) && !empty($aPoliceStation) && sizeof($aPoliceStation) > 0) {
-                            foreach($aPoliceStation as $sIndex => $sRowYear) {
-                            ?>
-                            <button class="btn btn-default button_mr" id='btn_<?php echo $sRowYear["id"];  ?>'><?php echo $sRowYear[$sCurrentLang];  ?></button>
-                        <?php
-                            }
-                        } ?>
+                <form id="frAddCrimRecord" role="form" action="master_data_rti.php" method="post" enctype="multipart/form-data">
+                <div class="control-group">
+                    <div class="col-lg-12 col-md-12">
+                        <div class="box-content">
+                            <div class="form-group col-md-4">
+                                <label for="sdate"><h4><?php echo RTI_COLUMN_NAME['fl-sd'][$sCurrentLang]; ?></h4></label>
+                                <input type="date" class="form-control" id="sdate" name="sdate" placeholder="" value="<?php echo $sDate; ?>">
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label for="edate"><h4><?php echo RTI_COLUMN_NAME['fl-ed'][$sCurrentLang]; ?></h4></label>
+                                <input type="date" class="form-control" id="edate" name="edate" placeholder="" value="<?php echo $eDate; ?>">
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label for="pstation"><h4><?php echo RTI_COLUMN_NAME['fl-ps'][$sCurrentLang]; ?></h4></label>
+                                <select name="pstation" id="pstation" data-rel="chosen" class="col-md-12" >
+                                <option value=""><?php echo RTI_COLUMN_NAME['fl-aps'][$sCurrentLang]; ?></option>
+                                <?php if (isset($aPoliceStation) && !empty($aPoliceStation) && sizeof($aPoliceStation) > 0) {
+                                    foreach($aPoliceStation as $sIndex => $sRowYear) { 
+                                        if ($sRowYear['id'] == $pStation) { ?>
+                                            <option value="<?php echo $sRowYear['id']; ?>" selected><?php echo $sRowYear[$sCurrentLang];  ?></option>    
+                                        <?php } else { ?>
+                                        <option value="<?php echo $sRowYear['id']; ?>"><?php echo $sRowYear[$sCurrentLang];  ?></option>
+                                <?php
+                                        } 
+                                    } 
+                                }?>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="col-lg-12 col-md-12">
@@ -122,6 +143,7 @@ $aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
                     <input type="reset" class="btn btn-default">
                     </div>
                 </div>
+                </form>
             </div>
         </div>
     </div>
@@ -132,8 +154,9 @@ $aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-user"></i> <?php echo $aPage['title'][$sCurrentLang]; ?></h2>
+                <h2><i class="glyphicon glyphicon-user"></i> <?php echo RTI_COLUMN_NAME['tl-m'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
+                    <a href="download_csv.php?fun=rc&sdate=<?php echo $sDate; ?>&edate=<?php echo $eDate; ?>&pstation=<?php echo $pStation; ?>" class="btn btn-setting btn-round btn-default"><i class="glyphicon glyphicon-download-alt"></i></a>
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
                 </div>
@@ -143,16 +166,15 @@ $aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
                     <table class="table table-striped table-bordered bootstrap-datatable datatable responsive">
                         <thead>
                         <tr>
-                            <th><?php echo $aPage['tg13'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg3'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg4'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg5'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg6'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg7'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg8'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg9'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg10'][$sCurrentLang]; ?></th>
-                            
+                            <th><?php echo RTI_COLUMN_NAME['rc_reg_date'][$sCurrentLang]; ?></th>
+                            <th><?php echo RTI_COLUMN_NAME['rc_on_id'][$sCurrentLang]; ?></th>
+                            <th><?php echo RTI_COLUMN_NAME['rc_rec_last_month'][$sCurrentLang]; ?></th>
+                            <th><?php echo RTI_COLUMN_NAME['rc_op_last_month'][$sCurrentLang]; ?></th>
+                            <th><?php echo RTI_COLUMN_NAME['rc_pro_last_month'][$sCurrentLang]; ?></th>
+                            <th><?php echo RTI_COLUMN_NAME['rc_den_last_month'][$sCurrentLang]; ?></th>
+                            <th><?php echo RTI_COLUMN_NAME['rc_pend'][$sCurrentLang]; ?></th>
+                            <th><?php echo RTI_COLUMN_NAME['rc_den_reason'][$sCurrentLang]; ?></th>
+                            <th><?php echo RTI_COLUMN_NAME['rc_amt_rec_last_month'][$sCurrentLang]; ?></th>
                         </tr>
                         </thead>
                         <tbody>
@@ -164,9 +186,7 @@ $aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
                             ?>
                            <tr role="row">
                                <td class="center">
-                                   <a href="view_record_rti.php?id=<?php echo $row['rc_id']; ?>">
-                                       <?php echo $row['rc_reg_date']; ?>
-                                   </a>
+                                   <span ><?php echo $row['rc_reg_date']; ?></span>
                                </td>
                                <td class="center">
                                    <span > <?php echo ($sCurrentLang == 'en-US') ? $row['ro_name'] : $row['ro_name_mr']; ?> </span>
@@ -192,18 +212,16 @@ $aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
                                <td class="center">
                                    <span > <?php echo $row['rc_amt_rec_last_month']; ?> </span>
                                </td>
-                               
                                <td class="center">
-                                   <a href="edit_record_character_verification.php?id=<?php echo $row['rc_id'] ?>" class="btn btn-info">
+                                <!--
+                                   <a href="edit_jmfc_court.php?id=<?php echo base64_encode($row['rc_id']); ?>" class="btn btn-info">
                                        <i class="glyphicon glyphicon-edit icon-white"></i>
-                                       
                                    </a>
-                                   <a href="edit_record_character_verification.php?id=<?php echo $row['rc_id'] ?>" class="btn btn-warning  btn-setting" >
+--> 
+                                   <a href="#" class="btn btn-warning  btn-setting" onClick="deleteRow(<?php echo $row['rc_id'];?>)">
                                        <i class="glyphicon glyphicon-trash icon-white"></i>
-                                       
                                    </a>
                                </td>
-
                            </tr>
 
                             <?php
@@ -220,3 +238,11 @@ $aPage['tg16']['mr-IN'] = 'कार्यालय निवडा';
 <?php
 require_once 'footer.php';
 ?>
+<script>
+    function deleteRow(id) {
+        if (!confirm('Are you sure you want to delete this record?')) {
+            return;
+        }
+        window.location.href = "process_record_rti.php?fun=del&id=" + id;
+    }
+</script>

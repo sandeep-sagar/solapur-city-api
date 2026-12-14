@@ -1,12 +1,4 @@
-<?php
-
-$defaultLang = 'mr-IN';
-$sCurrentLang = $_COOKIE["lang"] ?? $defaultLang;
-//echo "<pre/>";print_r($_REQUEST); 
-if (isset($_REQUEST['id']) && !empty($_REQUEST['id']) )  {
-    $sID = base64_decode(trim($_REQUEST['id']));
-}
-
+<?php 
 if (isset($_REQUEST['sdate']) && !empty($_REQUEST['sdate']) )  {
     $sDate = (trim($_REQUEST['sdate']));
 } else {
@@ -25,9 +17,8 @@ if (isset($_REQUEST['pstation']) && !empty($_REQUEST['pstation']) )  {
     $pStation = '';
 }
 
-//echo "Sdate = " . $sDate. '; edate = ' . $eDate;
-
-
+$defaultLang = 'mr-IN';
+$sCurrentLang = $_COOKIE["lang"] ?? $defaultLang;
 if ($sCurrentLang == 'en-US') {
     require_once 'header.php';
 } else {
@@ -36,86 +27,20 @@ if ($sCurrentLang == 'en-US') {
 require_once 'common-db-function.php';
 $dbConnect = new commonDbFunction();
 $aCrime = $dbConnect->getCrimeStatisticCMD($sDate, $eDate, $pStation);
-//$aCrime = $dbConnect->getCrimeData();
-//echo "<pre/>";print_r($aCrime); exit;
+//echo "<pre/>";
+//print_r($aCrime); 
+//exit;
 $aYear = $aPoliceStation = array();
 
 foreach ($aCrime as $aRowCr) {
     //print_r($aRowCr);
-    $aYearTemp = $aPoliceStationTemp = array();
-    $aYearTemp = explode('-', $aRowCr['cs_reg_date']);
-    if (!isset($aYear[$aYearTemp[0]])) {
-        $aYear[$aYearTemp[0]] = 0;
-    }
-    $aYear[$aYearTemp[0]]++;
-    
-   if (!isset($aPoliceStation[$aRowCr['ps_name']])) {
-        $aPoliceStation[$aRowCr['ps_name']]['id'] = $aRowCr['cs_id'];
+    if (!isset($aPoliceStation[$aRowCr['ps_name']])) {
+        $aPoliceStation[$aRowCr['ps_name']]['id'] = $aRowCr['ps_id'];
         $aPoliceStation[$aRowCr['ps_name']]['en-US'] = $aRowCr['ps_name'];
         $aPoliceStation[$aRowCr['ps_name']]['mr-IN'] = $aRowCr['ps_name_mr'];
     } 
-   
 }
-//echo "<pre/>";print_r($aPoliceStation); exit;
-$aLaw = $dbConnect->getLaw();
-$aPage = array();
-$aPage['hm']['en-US'] = 'Dashboard';
-$aPage['hm']['mr-IN'] = 'डॅशबोर्ड';
-$aPage['bc']['en-US'] = 'Crime Statistic Master Data';
-$aPage['bc']['mr-IN'] = 'गुन्हेगारी आकडेवारी मास्टर डेटा';
-$aPage['al']['en-US'] = 'Notification';
-$aPage['al']['mr-IN'] = 'सूचना';
-$aPage['title']['en-US'] = 'Crime Statistic Master Data';
-$aPage['title']['mr-IN'] = 'गुन्हेगारी आकडेवारी मास्टर डेटा';
-$aPage['tg1']['en-US'] = 'State';
-$aPage['tg1']['mr-IN'] = 'राज्य';
-$aPage['tg2']['en-US'] = 'District';
-$aPage['tg2']['mr-IN'] = 'जिल्हा';
-$aPage['tg3']['en-US'] = 'Police Station Name';
-$aPage['tg3']['mr-IN'] = 'पोलीस स्टेशन नाव';
-$aPage['tg4']['en-US'] = 'Part | Part 1 to 5';
-$aPage['tg4']['mr-IN'] = 'पार्ट | भाग 1 ते 5';
-$aPage['tg5']['en-US'] = 'Part || Part 6';
-$aPage['tg5']['mr-IN'] = 'पार्ट || भाग 6';
-$aPage['tg6']['en-US'] = 'Part |||';
-$aPage['tg6']['mr-IN'] = 'पार्ट |||';
-$aPage['tg7']['en-US'] = 'H.M.N.C';
-$aPage['tg7']['mr-IN'] = 'एच. एम. एन. सी.';
-$aPage['tg8']['en-US'] = 'Sudden Death Report';
-$aPage['tg8']['mr-IN'] = 'अकस्मात मृत्यू नोंद';
-$aPage['tg9']['en-US'] = 'Missing Report';
-$aPage['tg9']['mr-IN'] = 'बेपत्‍ता ';
-$aPage['tg10']['en-US'] = 'Weapons Act with Injury';
-$aPage['tg10']['mr-IN'] = 'दुखापत सह शस्त्र अधिनियम';
-$aPage['tg11']['en-US'] = 'Injuries with Crowd Fights';
-$aPage['tg11']['mr-IN'] = 'गर्दी मारामारी सह दुखापत';
-$aPage['tg12']['en-US'] = 'Burglary';
-$aPage['tg12']['mr-IN'] = 'घरफोडी';
-$aPage['tg13']['en-US'] = 'Vehicle Theft';
-$aPage['tg13']['mr-IN'] = 'वाहन चोरी';
-$aPage['tg14']['en-US'] = 'Fetal';
-$aPage['tg14']['mr-IN'] = 'गर्भासंबधी';
-$aPage['tg15']['en-US'] = 'Date';
-$aPage['tg15']['mr-IN'] = 'तारीख';
-$aPage['tg16']['en-US'] = 'Start Date';
-$aPage['tg16']['mr-IN'] = 'सुरुवातीची तारीख';
-$aPage['tg17']['en-US'] = 'End Date';
-$aPage['tg17']['mr-IN'] = 'शेवटची तारीख';
-$aPage['tg18']['en-US'] = 'Select Police Station';
-$aPage['tg18']['mr-IN'] = 'पोलीस स्टेशन निवडा';
-$aPage['tg19']['en-US'] = 'All Police Station';
-$aPage['tg19']['mr-IN'] = 'सर्व पोलीस स्टेशन';
 
-$aPage['tg21']['en-US'] = 'State';
-$aPage['tg21']['mr-IN'] = 'राज्य';
-$aPage['tg22']['en-US'] = ' District';
-$aPage['tg22']['mr-IN'] = 'जिल्हा';
-$aPage['tg23']['en-US'] = 'Police Station';
-$aPage['tg23']['mr-IN'] = 'पोलीस स्टेशन';
-$aPage['tg24']['en-US'] = 'Year';
-$aPage['tg24']['mr-IN'] = 'वर्ष';
-$aPage['tg25']['en-US'] = 'Filter';
-$aPage['tg25']['mr-IN'] = 'फिल्टर';
 
 ?>
 
@@ -123,10 +48,10 @@ $aPage['tg25']['mr-IN'] = 'फिल्टर';
 <div>
     <ul class="breadcrumb">
         <li>
-            <a href="index.php"><?php echo $aPage['hm'][$sCurrentLang]; ?></a>
+            <a href="#"><?php echo CRIME_STATISTIC_COLUMN_NAME['hm'][$sCurrentLang]; ?></a>
         </li>
         <li>
-            <a href="#"><?php echo $aPage['title'][$sCurrentLang]; ?></a>
+            <a href="#"><?php echo CRIME_STATISTIC_COLUMN_NAME['bc-m'][$sCurrentLang]; ?></a>
         </li>
     </ul>
 </div>
@@ -136,7 +61,7 @@ $aPage['tg25']['mr-IN'] = 'फिल्टर';
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well">
-                <h2><i class="glyphicon glyphicon-bullhorn"></i> <?php echo $aPage['al'][$sCurrentLang]; ?></h2>
+                <h2><i class="glyphicon glyphicon-bullhorn"></i> <?php echo CRIME_STATISTIC_COLUMN_NAME['al'][$sCurrentLang]; ?></h2>
 
                 <div class="box-icon">
                     <a href="#" class="btn btn-setting btn-round btn-default"><i
@@ -176,7 +101,7 @@ $aPage['tg25']['mr-IN'] = 'फिल्टर';
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-filter"></i> <?php echo $aPage['tg25'][$sCurrentLang]; ?></h2>
+                <h2><i class="glyphicon glyphicon-filter"></i> <?php echo CRIME_STATISTIC_COLUMN_NAME['fl'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
@@ -188,17 +113,17 @@ $aPage['tg25']['mr-IN'] = 'फिल्टर';
                     <div class="col-lg-12 col-md-12">
                         <div class="box-content">
                             <div class="form-group col-md-4">
-                                <label for="sdate"><h4><?php echo $aPage['tg16'][$sCurrentLang]; ?></h4></label>
+                                <label for="sdate"><h4><?php echo CRIME_STATISTIC_COLUMN_NAME['fl-sd'][$sCurrentLang]; ?></h4></label>
                                 <input type="date" class="form-control" id="sdate" name="sdate" placeholder="" value="<?php echo $sDate; ?>">
                             </div>
                             <div class="form-group col-md-4">
-                                <label for="edate"><h4><?php echo $aPage['tg17'][$sCurrentLang]; ?></h4></label>
+                                <label for="edate"><h4><?php echo CRIME_STATISTIC_COLUMN_NAME['fl-ed'][$sCurrentLang]; ?></h4></label>
                                 <input type="date" class="form-control" id="edate" name="edate" placeholder="" value="<?php echo $eDate; ?>">
                             </div>
                             <div class="form-group col-md-4">
-                                <label for="pstation"><h4><?php echo $aPage['tg18'][$sCurrentLang]; ?></h4></label>
+                                <label for="pstation"><h4><?php echo CRIME_STATISTIC_COLUMN_NAME['fl-ps'][$sCurrentLang]; ?></h4></label>
                                 <select name="pstation" id="pstation" data-rel="chosen" class="col-md-12" >
-                                <option value=""><?php echo $aPage['tg19'][$sCurrentLang]; ?></option>
+                                <option value=""><?php echo CRIME_STATISTIC_COLUMN_NAME['fl-aps'][$sCurrentLang]; ?></option>
                                 <?php if (isset($aPoliceStation) && !empty($aPoliceStation) && sizeof($aPoliceStation) > 0) {
                                     foreach($aPoliceStation as $sIndex => $sRowYear) { 
                                         if ($sRowYear['id'] == $pStation) { ?>
@@ -224,7 +149,6 @@ $aPage['tg25']['mr-IN'] = 'फिल्टर';
             </div>
         </div>
     </div>
-    
     <!-------- New Code Ends Here ----->
 </div>
 <div class=" row">
@@ -232,7 +156,7 @@ $aPage['tg25']['mr-IN'] = 'फिल्टर';
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-user"></i> <?php echo $aPage['title'][$sCurrentLang]; ?></h2>
+                <h2><i class="glyphicon glyphicon-user"></i> <?php echo CRIME_STATISTIC_COLUMN_NAME['tl-m'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="download_csv.php?fun=cs&sdate=<?php echo $sDate; ?>&edate=<?php echo $eDate; ?>&pstation=<?php echo $pStation; ?>" class="btn btn-setting btn-round btn-default"><i class="glyphicon glyphicon-download-alt"></i></a>
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
@@ -244,19 +168,20 @@ $aPage['tg25']['mr-IN'] = 'फिल्टर';
                     <table class="table table-striped table-bordered bootstrap-datatable datatable responsive">
                         <thead>
                         <tr>
-                            <th><?php echo $aPage['tg15'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg3'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg4'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg5'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg6'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg7'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg8'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg9'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg10'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg11'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg12'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg13'][$sCurrentLang]; ?></th>
-                            <th><?php echo $aPage['tg14'][$sCurrentLang]; ?></th>
+                            <th><?php echo CRIME_STATISTIC_COLUMN_NAME['cs_reg_date'][$sCurrentLang]; ?></th>
+                            <th><?php echo CRIME_STATISTIC_COLUMN_NAME['cs_ps'][$sCurrentLang]; ?></th>
+                            <th><?php echo CRIME_STATISTIC_COLUMN_NAME['cs_part1'][$sCurrentLang]; ?></th>
+                            <th><?php echo CRIME_STATISTIC_COLUMN_NAME['cs_part2'][$sCurrentLang]; ?></th>
+                            <th><?php echo CRIME_STATISTIC_COLUMN_NAME['cs_part3'][$sCurrentLang]; ?></th>
+                            <th><?php echo CRIME_STATISTIC_COLUMN_NAME['cs_hmnc'][$sCurrentLang]; ?></th>
+                            <th><?php echo CRIME_STATISTIC_COLUMN_NAME['cs_death'][$sCurrentLang]; ?></th>
+                            <th><?php echo CRIME_STATISTIC_COLUMN_NAME['cs_missing'][$sCurrentLang]; ?></th>
+                            <th><?php echo CRIME_STATISTIC_COLUMN_NAME['cs_weapon_act'][$sCurrentLang]; ?></th>
+                            <th><?php echo CRIME_STATISTIC_COLUMN_NAME['cs_injuries'][$sCurrentLang]; ?></th>
+                            <th><?php echo CRIME_STATISTIC_COLUMN_NAME['cs_burglary'][$sCurrentLang]; ?></th>
+                            <th><?php echo CRIME_STATISTIC_COLUMN_NAME['cs_vehicle_theft'][$sCurrentLang]; ?></th>
+                            <th><?php echo CRIME_STATISTIC_COLUMN_NAME['cs_fetal'][$sCurrentLang]; ?></th>
+
                             
                         </tr>
                         </thead>
@@ -269,9 +194,7 @@ $aPage['tg25']['mr-IN'] = 'फिल्टर';
                             ?>
                            <tr role="row">
                                <td class="center">
-                                   <span >
-                                       <?php echo $row['cs_reg_date']; ?>
-                                   </span>
+                                   <span ><?php echo $row['cs_reg_date']; ?></span>
                                </td>
                                <td class="center">
                                    <span > <?php echo ($sCurrentLang == 'en-US') ? $row['ps_name'] : $row['ps_name_mr']; ?> </span>
@@ -309,18 +232,16 @@ $aPage['tg25']['mr-IN'] = 'फिल्टर';
                                <td class="center">
                                    <span > <?php echo $row['cs_fetal']; ?> </span>
                                </td>
-                               
                                <td class="center">
-                                   <a href="edit_crime_statistic.php?id=<?php echo base64_encode($row['cs_id']) ?>" class="btn btn-info">
+                                   <!--
+                                    <a href="edit_crime_statistic.php?id=<?php echo base64_encode($row['cs_id']); ?>" class="btn btn-info">
                                        <i class="glyphicon glyphicon-edit icon-white"></i>
-                                       
                                    </a>
-                                   <a href="#" class="btn btn-warning  btn-setting" onClick="deleteRow(<?php echo $row['cs_id'] ?>)">
+                                    -->
+                                   <a href="#" class="btn btn-warning  btn-setting" onClick="deleteRow(<?php echo $row['cs_id'];?>)">
                                        <i class="glyphicon glyphicon-trash icon-white"></i>
-                                       
                                    </a>
                                </td>
-
                            </tr>
 
                             <?php

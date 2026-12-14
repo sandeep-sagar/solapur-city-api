@@ -40,8 +40,8 @@ function updateRecord() {
     $aMsg['status'] = '';
     $aMsg['msg'] = '';
        
-    if ($_REQUEST['tg1'] !== '' && $_REQUEST['tg1'] !== null) {
-        $aInput['cs_state'] = trim($_REQUEST['tg1']);
+    if ($_REQUEST['cs_state'] !== '' && $_REQUEST['cs_state'] !== null) {
+        $aInput['cs_state'] = trim($_REQUEST['cs_state']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
@@ -49,88 +49,88 @@ function updateRecord() {
         
     }
     
-    if ($_REQUEST['tg2'] !== '' && $_REQUEST['tg2'] !== null) {
-        $aInput['cs_dist'] = trim($_REQUEST['tg2']);
+    if ($_REQUEST['cs_dist'] !== '' && $_REQUEST['cs_dist'] !== null) {
+        $aInput['cs_dist'] = trim($_REQUEST['cs_dist']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E2';
     }
 
-    if ($_REQUEST['tg3'] !== '' && $_REQUEST['tg3'] !== null) {
-        $aInput['cs_ps'] = trim($_REQUEST['tg3']);
+    if ($_REQUEST['cs_ps'] !== '' && $_REQUEST['cs_ps'] !== null) {
+        $aInput['cs_ps'] = trim($_REQUEST['cs_ps']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E3';
     }
 
-    if ($_REQUEST['tg4'] !== '' && $_REQUEST['tg4'] !== null) {
-        $aInput['cs_part1'] = trim($_REQUEST['tg4']);
+    if ($_REQUEST['cs_part1'] !== '' && $_REQUEST['cs_part1'] !== null) {
+        $aInput['cs_part1'] = trim($_REQUEST['cs_part1']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E4';
     }
 
-    if ($_REQUEST['tg5'] !== '' && $_REQUEST['tg5'] !== null) {
-        $aInput['cs_part2'] = trim($_REQUEST['tg5']);
+    if ($_REQUEST['cs_part2'] !== '' && $_REQUEST['cs_part2'] !== null) {
+        $aInput['cs_part2'] = trim($_REQUEST['cs_part2']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E5';
     }
 
-    if ($_REQUEST['tg6'] !== '' && $_REQUEST['tg6'] !== null) {
-        $aInput['cs_part3'] = trim($_REQUEST['tg6']);
+    if ($_REQUEST['cs_part3'] !== '' && $_REQUEST['cs_part3'] !== null) {
+        $aInput['cs_part3'] = trim($_REQUEST['cs_part3']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E6';
     }
     
-    if ($_REQUEST['tg7'] !== '' && $_REQUEST['tg7'] !== null) {
-        $aInput['cs_hmnc'] = trim($_REQUEST['tg7']);
+    if ($_REQUEST['cs_hmnc'] !== '' && $_REQUEST['cs_hmnc'] !== null) {
+        $aInput['cs_hmnc'] = trim($_REQUEST['cs_hmnc']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E7';
     }
 
-    if ($_REQUEST['tg8'] !== '' && $_REQUEST['tg8'] !== null) {
-        $aInput['cs_death'] = trim($_REQUEST['tg8']);
+    if ($_REQUEST['cs_death'] !== '' && $_REQUEST['cs_death'] !== null) {
+        $aInput['cs_death'] = trim($_REQUEST['cs_death']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E8';
     }
 
-    if ($_REQUEST['tg9'] !== '' && $_REQUEST['tg9'] !== null) {
-        $aInput['cs_missing'] = trim($_REQUEST['tg9']);
+    if ($_REQUEST['cs_missing'] !== '' && $_REQUEST['cs_missing'] !== null) {
+        $aInput['cs_missing'] = trim($_REQUEST['cs_missing']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E9';
     }
 
-    if ($_REQUEST['tg10'] !== '' && $_REQUEST['tg10'] !== null) {
-        $aInput['cs_weapon_act'] = trim($_REQUEST['tg10']);
+    if ($_REQUEST['cs_weapon_act'] !== '' && $_REQUEST['cs_weapon_act'] !== null) {
+        $aInput['cs_weapon_act'] = trim($_REQUEST['cs_weapon_act']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E10';
     }
     
-    if ($_REQUEST['tg11'] !== '' && $_REQUEST['tg11'] !== null) {
-        $aInput['cs_injuries'] = trim($_REQUEST['tg11']);
+    if ($_REQUEST['cs_injuries'] !== '' && $_REQUEST['cs_injuries'] !== null) {
+        $aInput['cs_injuries'] = trim($_REQUEST['cs_injuries']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E11';
     }
     
-    if ($_REQUEST['tg12'] !== '' && $_REQUEST['tg12'] !== null) {
-        $aInput['cs_burglary'] = trim($_REQUEST['tg12']);
+    if ($_REQUEST['cs_burglary'] !== '' && $_REQUEST['cs_burglary'] !== null) {
+        $aInput['cs_burglary'] = trim($_REQUEST['cs_burglary']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
@@ -138,24 +138,24 @@ function updateRecord() {
     }
 
     
-    if ($_REQUEST['tg13'] !== '' && $_REQUEST['tg13'] !== null) {
-        $aInput['cs_vehicle_theft'] = trim($_REQUEST['tg13']);
+    if ($_REQUEST['cs_vehicle_theft'] !== '' && $_REQUEST['cs_vehicle_theft'] !== null) {
+        $aInput['cs_vehicle_theft'] = trim($_REQUEST['cs_vehicle_theft']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E13';
     }
     
-    if ($_REQUEST['tg14'] !== '' && $_REQUEST['tg14'] !== null) {
-        $aInput['cs_fetal'] = trim($_REQUEST['tg14']);
+    if ($_REQUEST['cs_fetal'] !== '' && $_REQUEST['cs_fetal'] !== null) {
+        $aInput['cs_fetal'] = trim($_REQUEST['cs_fetal']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E14';
     }
     
-    if ($_REQUEST['tg15'] !== '' && $_REQUEST['tg15'] !== null) {
-        $aInput['cs_reg_date'] = trim($_REQUEST['tg15']);
+    if ($_REQUEST['cs_reg_date'] !== '' && $_REQUEST['cs_reg_date'] !== null) {
+        $aInput['cs_reg_date'] = trim($_REQUEST['cs_reg_date']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
@@ -227,8 +227,8 @@ function addRecord() {
     $aMsg['status'] = '';
     $aMsg['msg'] = '';
        
-    if ($_REQUEST['tg1'] !== '' && $_REQUEST['tg1'] !== null) {
-        $aInput['cs_state'] = trim($_REQUEST['tg1']);
+    if ($_REQUEST['cs_state'] !== '' && $_REQUEST['cs_state'] !== null) {
+        $aInput['cs_state'] = trim($_REQUEST['cs_state']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
@@ -236,88 +236,88 @@ function addRecord() {
         
     }
     
-    if ($_REQUEST['tg2'] !== '' && $_REQUEST['tg2'] !== null) {
-        $aInput['cs_dist'] = trim($_REQUEST['tg2']);
+    if ($_REQUEST['cs_dist'] !== '' && $_REQUEST['cs_dist'] !== null) {
+        $aInput['cs_dist'] = trim($_REQUEST['cs_dist']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E2';
     }
 
-    if ($_REQUEST['tg3'] !== '' && $_REQUEST['tg3'] !== null) {
-        $aInput['cs_ps'] = trim($_REQUEST['tg3']);
+    if ($_REQUEST['cs_ps'] !== '' && $_REQUEST['cs_ps'] !== null) {
+        $aInput['cs_ps'] = trim($_REQUEST['cs_ps']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E3';
     }
 
-    if ($_REQUEST['tg4'] !== '' && $_REQUEST['tg4'] !== null) {
-        $aInput['cs_part1'] = trim($_REQUEST['tg4']);
+    if ($_REQUEST['cs_part1'] !== '' && $_REQUEST['cs_part1'] !== null) {
+        $aInput['cs_part1'] = trim($_REQUEST['cs_part1']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E4';
     }
 
-    if ($_REQUEST['tg5'] !== '' && $_REQUEST['tg5'] !== null) {
-        $aInput['cs_part2'] = trim($_REQUEST['tg5']);
+    if ($_REQUEST['cs_part2'] !== '' && $_REQUEST['cs_part2'] !== null) {
+        $aInput['cs_part2'] = trim($_REQUEST['cs_part2']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E5';
     }
 
-    if ($_REQUEST['tg6'] !== '' && $_REQUEST['tg6'] !== null) {
-        $aInput['cs_part3'] = trim($_REQUEST['tg6']);
+    if ($_REQUEST['cs_part3'] !== '' && $_REQUEST['cs_part3'] !== null) {
+        $aInput['cs_part3'] = trim($_REQUEST['cs_part3']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E6';
     }
     
-    if ($_REQUEST['tg7'] !== '' && $_REQUEST['tg7'] !== null) {
-        $aInput['cs_hmnc'] = trim($_REQUEST['tg7']);
+    if ($_REQUEST['cs_hmnc'] !== '' && $_REQUEST['cs_hmnc'] !== null) {
+        $aInput['cs_hmnc'] = trim($_REQUEST['cs_hmnc']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E7';
     }
 
-    if ($_REQUEST['tg8'] !== '' && $_REQUEST['tg8'] !== null) {
-        $aInput['cs_death'] = trim($_REQUEST['tg8']);
+    if ($_REQUEST['cs_death'] !== '' && $_REQUEST['cs_death'] !== null) {
+        $aInput['cs_death'] = trim($_REQUEST['cs_death']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E8';
     }
 
-    if ($_REQUEST['tg9'] !== '' && $_REQUEST['tg9'] !== null) {
-        $aInput['cs_missing'] = trim($_REQUEST['tg9']);
+    if ($_REQUEST['cs_missing'] !== '' && $_REQUEST['cs_missing'] !== null) {
+        $aInput['cs_missing'] = trim($_REQUEST['cs_missing']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E9';
     }
 
-    if ($_REQUEST['tg10'] !== '' && $_REQUEST['tg10'] !== null) {
-        $aInput['cs_weapon_act'] = trim($_REQUEST['tg10']);
+    if ($_REQUEST['cs_weapon_act'] !== '' && $_REQUEST['cs_weapon_act'] !== null) {
+        $aInput['cs_weapon_act'] = trim($_REQUEST['cs_weapon_act']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E10';
     }
     
-    if ($_REQUEST['tg11'] !== '' && $_REQUEST['tg11'] !== null) {
-        $aInput['cs_injuries'] = trim($_REQUEST['tg11']);
+    if ($_REQUEST['cs_injuries'] !== '' && $_REQUEST['cs_injuries'] !== null) {
+        $aInput['cs_injuries'] = trim($_REQUEST['cs_injuries']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E11';
     }
     
-    if ($_REQUEST['tg12'] !== '' && $_REQUEST['tg12'] !== null) {
-        $aInput['cs_burglary'] = trim($_REQUEST['tg12']);
+    if ($_REQUEST['cs_burglary'] !== '' && $_REQUEST['cs_burglary'] !== null) {
+        $aInput['cs_burglary'] = trim($_REQUEST['cs_burglary']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
@@ -325,24 +325,24 @@ function addRecord() {
     }
 
     
-    if ($_REQUEST['tg13'] !== '' && $_REQUEST['tg13'] !== null) {
-        $aInput['cs_vehicle_theft'] = trim($_REQUEST['tg13']);
+    if ($_REQUEST['cs_vehicle_theft'] !== '' && $_REQUEST['cs_vehicle_theft'] !== null) {
+        $aInput['cs_vehicle_theft'] = trim($_REQUEST['cs_vehicle_theft']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E13';
     }
     
-    if ($_REQUEST['tg14'] !== '' && $_REQUEST['tg14'] !== null) {
-        $aInput['cs_fetal'] = trim($_REQUEST['tg14']);
+    if ($_REQUEST['cs_fetal'] !== '' && $_REQUEST['cs_fetal'] !== null) {
+        $aInput['cs_fetal'] = trim($_REQUEST['cs_fetal']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';
         $aMsg['msg'] .= '#CS_E14';
     }
     
-    if ($_REQUEST['tg15'] !== '' && $_REQUEST['tg15'] !== null) {
-        $aInput['cs_reg_date'] = trim($_REQUEST['tg15']);
+    if ($_REQUEST['cs_reg_date'] !== '' && $_REQUEST['cs_reg_date'] !== null) {
+        $aInput['cs_reg_date'] = trim($_REQUEST['cs_reg_date']);
     } else {
         $bError = true;
         $aMsg['status'] = 'error';

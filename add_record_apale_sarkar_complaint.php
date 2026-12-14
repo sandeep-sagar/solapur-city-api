@@ -1,4 +1,5 @@
 <?php
+
 $defaultLang = 'mr-IN';
 $sCurrentLang = $_COOKIE["lang"] ?? $defaultLang;
 if ($sCurrentLang == 'en-US') {
@@ -9,16 +10,14 @@ if ($sCurrentLang == 'en-US') {
 require_once 'common-db-function.php';
 $dbConnect = new commonDbFunction();
 $sUserID = 1;
-//$aCrimeList = $dbConnect->getCrimeList();
 $aState = $dbConnect->getState();
 $sSelectedState = 1;
 $sSelectedDistrict = 3;
 $sSelectedPoliceStation = '';
 $aDistrict = $dbConnect->getDistrict($sSelectedState);
 $aPoliceStation = $dbConnect->getOfficeName($sSelectedState, $sSelectedDistrict);
-
-$aLaw = $dbConnect->getLaw();
-
+//echo "<pre/>";print_r($aPoliceStation);exit;
+//$aLaw = $dbConnect->getLaw();
 //echo "<pre/>";
 //print_r($aState);
 ?>
@@ -27,19 +26,60 @@ $aLaw = $dbConnect->getLaw();
 <div>
     <ul class="breadcrumb">
         <li>
-            <a href="/">Home</a>
+            <a href="/"><?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['hm'][$sCurrentLang]; ?></a>
         </li>
         <li>
-            <a href="/">Apale Sarkar 2.0 Complaint Entry Form</a>
+            <a href="/"><?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['bc-a'][$sCurrentLang]; ?></a>
         </li>
     </ul>
 </div>
 <div class=" row">
     <!-------- New Code Starts Here ----->
+    
+    <?php if(isset($oMessage) && !empty($oMessage)) {?>
+    <div class="box col-md-12">
+        <div class="box-inner">
+            <div class="box-header well">
+                <h2><i class="glyphicon glyphicon-bullhorn"></i> <?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['al'][$sCurrentLang]; ?></h2>
+
+                <div class="box-icon">
+                    <a href="#" class="btn btn-setting btn-round btn-default"><i
+                            class="glyphicon glyphicon-cog"></i></a>
+                    <a href="#" class="btn btn-minimize btn-round btn-default"><i
+                            class="glyphicon glyphicon-chevron-up"></i></a>
+                    <a href="#" class="btn btn-close btn-round btn-default"><i
+                            class="glyphicon glyphicon-remove"></i></a>
+                </div>
+            </div>
+            <div class="box-content alerts">
+                <?php 
+                if(isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'error') {
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                <div class="alert alert-danger">
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <?php echo $aRow[$sCurrentLang]; ?>
+                </div>
+                <?php 
+                    }
+                } else if (isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'success') { 
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                    <div class="alert alert-success">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <?php echo $aRow[$sCurrentLang]; ?>
+                    </div>
+                    <?php 
+                    }
+                }  ?>
+            </div>
+        </div>
+    </div>
+    <?php }  ?>
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-user"></i> Apale Sarkar 2.0 Complaint Record Entry Form</h2>
+                <h2><i class="glyphicon glyphicon-user"></i> <?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['tl-a'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
@@ -48,41 +88,40 @@ $aLaw = $dbConnect->getLaw();
             <div class="box-content row">
                 <form id="frAddCrimRecord" role="form" action="process_record_apale_sarkar_complaint.php" method="post" enctype="multipart/form-data">
                     <input type="hidden" id="userid" name="userid" value="<?php echo $sUserID; ?>">
-                    <div class="form-group col-md-12">
-                        <hr>
-                        <h4>Apale Sarkar 2.0 Complaint Record</h4>
-                        <hr>
-                    </div>
+                    <input type="hidden" id="fun" name="fun" value="add">
                     <div class="control-group">
                         <div class="form-group col-md-4">
-                            <label for="as_state">Crime State</label>
-                            <select name="as_state" id="as_state" data-rel="chosen" class="col-md-12" >
-                                <option value="">Select State</option>
+                            <label for="tg"><?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['as_state'][$sCurrentLang]; ?></label>
+                            <input type="hidden" id="as_state" name="as_state" value="<?php echo $sSelectedState; ?>">
+                            <input type="hidden" id="as_dist" name="as_dist" value="<?php echo $sSelectedDistrict; ?>">
+                            <select name="tg" id="tg" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['state-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aState as $aRow) { 
                                     if ($aRow['state_id'] == $sSelectedState) { ?>
-                                        <option value="<?php echo $aRow['state_id']; ?>" selected><?php echo $aRow['state_name']; ?></option>
+                                        
+                                        <option value="<?php echo $aRow['state_id']; ?>" selected ><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                     <?php
                                     } else {
                                     ?>
-                                    <option value="<?php echo $aRow['state_id']; ?>"><?php echo $aRow['state_name']; ?></option>
+                                    <option value="<?php echo $aRow['state_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                 <?php } 
                                 }?>
                             </select>
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="as_dist">Crime District</label>
-                            <select name="as_dist" id="as_dist" data-rel="chosen" class="col-md-12" >
-                                <option value="">Select</option>
+                            <label for="tg-2"><?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['as_dist'][$sCurrentLang]; ?></label>
+                            <select name="tg-2" id="tg-2" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['distict-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aDistrict as $aRow) {
                                     if ($aRow['dist_id'] == $sSelectedDistrict) {
                                         ?>
-                                        <option value="<?php echo $aRow['dist_id']; ?>" selected><?php echo $aRow['dist_name']; ?></option>
+                                        <option value="<?php echo $aRow['dist_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['dist_name'] : $aRow['dist_name_mr']; ?></option>
                                         <?php
                                     } else {
                                         ?>
-                                        <option value="<?php echo $aRow['dist_id']; ?>"><?php echo $aRow['dist_name']; ?></option>
+                                        <option value="<?php echo $aRow['dist_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['dist_name'] : $aRow['dist_name_mr']; ?></option>
                                         <?php
                                     }
                                 } ?>
@@ -90,7 +129,7 @@ $aLaw = $dbConnect->getLaw();
                         </div>
                         
                         <div class="form-group col-md-4">
-                            <label for="as_on_id">Office Name</label>
+                            <label for="as_on_id"><?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['as_on_id'][$sCurrentLang]; ?></label>
                             <?php if (!empty($sSelectedPoliceStation) && $sSelectedPoliceStation != '') { 
                                 ?>
                                     <select name="as_on_id" id="as_on_id" data-rel="chosen" class="col-md-12" >    
@@ -98,49 +137,47 @@ $aLaw = $dbConnect->getLaw();
                             } else {?>
                             <select name="as_on_id" id="as_on_id" data-rel="chosen" class="col-md-12" >
                                 <?php } ?>
-                                <option value="">Select</option>
+                                <option value=""><?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['ps-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aPoliceStation as $aRow) {
+                                    
                                     if ($aRow['on_id'] == $sSelectedPoliceStation) {
                                         ?>
-                                        <option value="<?php echo $aRow['on_id']; ?>" selected><?php echo $aRow['on_name']; ?></option>
+                                        <option value="<?php echo $aRow['on_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['on_name'] : $aRow['on_name_mr']; ?></option>
                                         <?php
                                     } else {
                                         ?>
-                                        <option value="<?php echo $aRow['on_id']; ?>"><?php echo $aRow['on_name']; ?></option>
+                                        <option value="<?php echo $aRow['on_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['on_name'] : $aRow['on_name_mr']; ?></option>
                                         <?php
                                     }
                                 } ?>
                             </select>
                         </div>
-                        
                         <div class="form-group col-md-4">
-                            <label for="as_pend_last_month">Pending Till Last Month (A)</label>
+                            <label for="as_pend_last_month"><?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['as_pend_last_month'][$sCurrentLang]; ?></label>
                             <input type="text" class="form-control" id="as_pend_last_month" name="as_pend_last_month" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="as_comp_today">Complaint Received Till Today (B)</label>
+                            <label for="as_comp_today"><?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['as_comp_today'][$sCurrentLang]; ?></label>
                             <input type="text" class="form-control" id="as_comp_today" name="as_comp_today" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="as_total">Total (A+B)</label>
+                            <label for="as_total"><?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['as_total'][$sCurrentLang]; ?></label>
                             <input type="text" class="form-control" id="as_total" name="as_total" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="as_op_today">Total Output Till Today</label>
+                            <label for="as_op_today"><?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['as_op_today'][$sCurrentLang]; ?></label>
                             <input type="text" class="form-control" id="as_op_today" name="as_op_today" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="as_pend_today">Total Pending Titll Today</label>
+                            <label for="as_pend_today"><?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['as_pend_today'][$sCurrentLang]; ?></label>
                             <input type="text" class="form-control" id="as_pend_today" name="as_pend_today" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="as_reg_date">Date</label>
+                            <label for="as_reg_date"><?php echo APALE_SARKAR_COMPLAINT_COLUMN_NAME['as_reg_date'][$sCurrentLang]; ?></label>
                             <input type="date" class="form-control" id="as_reg_date" name="as_reg_date" placeholder="">
                         </div>
-
                     </div>
-
                     <div class="col-lg-12 col-md-12">
                         <div class="box-content">
                             <input type="submit" class="btn btn-success">
@@ -207,7 +244,7 @@ $(document).ready(function() {
                         $('<option value="">Select Police Station</option>').appendTo("#policeStation");
                         $.each(value, function(key1, value1){
                             //console.log(" Key = " + key1 + " District ID = " + value1['dist_id'] + "; Name = " + value1['dist_name']);
-                            $('<option value="' + value1['ps_id'] + '">' + value1['ps_name'] + '</option>').appendTo("#policeStation");
+                            $('<option value="' + value1['on_id'] + '">' + value1['ps_name'] + '</option>').appendTo("#policeStation");
                             $('#policeStation').prop('disabled', false);
                             $("#policeStation").trigger("chosen:updated");
                         });

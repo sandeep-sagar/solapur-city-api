@@ -1,0 +1,30 @@
+RewriteEngine On
+
+# Allow only specific routes
+RewriteBase /solapur-city-api/api/
+RewriteRule ^apaleSarkarComplaint/?$ proces_api_request.php?route=ApaleSarkarComplaint [L,QSA]
+RewriteRule ^characterVerification/?$ proces_api_request.php?route=CharacterVerification [L,QSA]
+RewriteRule ^characterVerificationNotified/?$ proces_api_request.php?route=CharacterVerificationNotified [L,QSA]
+RewriteRule ^complaintsApplication/?$ proces_api_request.php?route=ComplaintsApplication [L,QSA]
+RewriteRule ^crimeDetail/?$ proces_api_request.php?route=CrimeDetail [L,QSA]
+RewriteRule ^crimeStatistic/?$ proces_api_request.php?route=CrimeStatistic [L,QSA]
+RewriteRule ^death/?$ proces_api_request.php?route=Death [L,QSA]
+RewriteRule ^itsso/?$ proces_api_request.php?route=Itsso [L,QSA]
+RewriteRule ^jailRelease/?$ proces_api_request.php?route=JailRelease [L,QSA]
+RewriteRule ^jmfcCourt/?$ proces_api_request.php?route=JmfcCourt [L,QSA]
+RewriteRule ^juvenileCourt/?$ proces_api_request.php?route=JuvenileCourt [L,QSA]
+RewriteRule ^missing/?$ proces_api_request.php?route=Missing [L,QSA]
+RewriteRule ^passportApplication/?$ proces_api_request.php?route=PassportApplication [L,QSA]
+RewriteRule ^pgPortal/?$ proces_api_request.php?route=PgPortal [L,QSA]
+RewriteRule ^probableEvent/?$ proces_api_request.php?route=ProbableEvent [L,QSA]
+RewriteRule ^rti/?$ proces_api_request.php?route=Rti [L,QSA]
+RewriteRule ^sessionCourt/?$ proces_api_request.php?route=SessionCourt [L,QSA]
+RewriteRule ^summonsStatus/?$ proces_api_request.php?route=SummonsStatus [L,QSA]
+RewriteRule ^trafficInfo/?$ proces_api_request.php?route=TrafficInfo [L,QSA]
+RewriteRule ^warrantStatus/?$ proces_api_request.php?route=WarrantStatus [L,QSA]
+RewriteRule ^yesterdayArrest/?$ proces_api_request.php?route=YesterdayArrest [L,QSA]
+
+RewriteRule ^proces_api_request\.php$ - [L]
+
+# Deny everything else
+RewriteRule .* - [R=404,L]

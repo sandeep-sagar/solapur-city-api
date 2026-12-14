@@ -1,4 +1,5 @@
 <?php
+
 $defaultLang = 'mr-IN';
 $sCurrentLang = $_COOKIE["lang"] ?? $defaultLang;
 if ($sCurrentLang == 'en-US') {
@@ -9,16 +10,14 @@ if ($sCurrentLang == 'en-US') {
 require_once 'common-db-function.php';
 $dbConnect = new commonDbFunction();
 $sUserID = 1;
-//$aCrimeList = $dbConnect->getCrimeList();
 $aState = $dbConnect->getState();
 $sSelectedState = 1;
 $sSelectedDistrict = 3;
 $sSelectedPoliceStation = '';
 $aDistrict = $dbConnect->getDistrict($sSelectedState);
 $aPoliceStation = $dbConnect->getPoliceStation($sSelectedState, $sSelectedDistrict);
-
-$aLaw = $dbConnect->getLaw();
-
+//echo "<pre/>";print_r($aPoliceStation);exit;
+//$aLaw = $dbConnect->getLaw();
 //echo "<pre/>";
 //print_r($aState);
 ?>
@@ -27,19 +26,60 @@ $aLaw = $dbConnect->getLaw();
 <div>
     <ul class="breadcrumb">
         <li>
-            <a href="/">Home</a>
+            <a href="/"><?php echo WARRANT_STATUS_COLUMN_NAME['hm'][$sCurrentLang]; ?></a>
         </li>
         <li>
-            <a href="/">Warrant Status Record Entry Form</a>
+            <a href="/"><?php echo WARRANT_STATUS_COLUMN_NAME['bc-a'][$sCurrentLang]; ?></a>
         </li>
     </ul>
 </div>
 <div class=" row">
     <!-------- New Code Starts Here ----->
+    
+    <?php if(isset($oMessage) && !empty($oMessage)) {?>
+    <div class="box col-md-12">
+        <div class="box-inner">
+            <div class="box-header well">
+                <h2><i class="glyphicon glyphicon-bullhorn"></i> <?php echo WARRANT_STATUS_COLUMN_NAME['al'][$sCurrentLang]; ?></h2>
+
+                <div class="box-icon">
+                    <a href="#" class="btn btn-setting btn-round btn-default"><i
+                            class="glyphicon glyphicon-cog"></i></a>
+                    <a href="#" class="btn btn-minimize btn-round btn-default"><i
+                            class="glyphicon glyphicon-chevron-up"></i></a>
+                    <a href="#" class="btn btn-close btn-round btn-default"><i
+                            class="glyphicon glyphicon-remove"></i></a>
+                </div>
+            </div>
+            <div class="box-content alerts">
+                <?php 
+                if(isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'error') {
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                <div class="alert alert-danger">
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <?php echo $aRow[$sCurrentLang]; ?>
+                </div>
+                <?php 
+                    }
+                } else if (isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'success') { 
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                    <div class="alert alert-success">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <?php echo $aRow[$sCurrentLang]; ?>
+                    </div>
+                    <?php 
+                    }
+                }  ?>
+            </div>
+        </div>
+    </div>
+    <?php }  ?>
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-user"></i> Warrant Status Record Entry Form</h2>
+                <h2><i class="glyphicon glyphicon-user"></i> <?php echo WARRANT_STATUS_COLUMN_NAME['tl-a'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
@@ -48,41 +88,40 @@ $aLaw = $dbConnect->getLaw();
             <div class="box-content row">
                 <form id="frAddCrimRecord" role="form" action="process_record_warrant_status.php" method="post" enctype="multipart/form-data">
                     <input type="hidden" id="userid" name="userid" value="<?php echo $sUserID; ?>">
-                    <div class="form-group col-md-12">
-                        <hr>
-                        <h4>Warrant Status Record</h4>
-                        <hr>
-                    </div>
+                    <input type="hidden" id="fun" name="fun" value="add">
                     <div class="control-group">
                         <div class="form-group col-md-4">
-                            <label for="ss_state">Crime State</label>
-                            <select name="ss_state" id="ss_state" data-rel="chosen" class="col-md-12" >
-                                <option value="">Select State</option>
+                            <label for="tg"><?php echo WARRANT_STATUS_COLUMN_NAME['ws_state'][$sCurrentLang]; ?></label>
+                            <input type="hidden" id="ws_state" name="ws_state" value="<?php echo $sSelectedState; ?>">
+                            <input type="hidden" id="ws_dist" name="ws_dist" value="<?php echo $sSelectedDistrict; ?>">
+                            <select name="tg" id="tg" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo WARRANT_STATUS_COLUMN_NAME['state-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aState as $aRow) { 
                                     if ($aRow['state_id'] == $sSelectedState) { ?>
-                                        <option value="<?php echo $aRow['state_id']; ?>" selected><?php echo $aRow['state_name']; ?></option>
+                                        
+                                        <option value="<?php echo $aRow['state_id']; ?>" selected ><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                     <?php
                                     } else {
                                     ?>
-                                    <option value="<?php echo $aRow['state_id']; ?>"><?php echo $aRow['state_name']; ?></option>
+                                    <option value="<?php echo $aRow['state_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                 <?php } 
                                 }?>
                             </select>
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="ss_dist">Crime District</label>
-                            <select name="ss_dist" id="ss_dist" data-rel="chosen" class="col-md-12" >
-                                <option value="">Select</option>
+                            <label for="tg-2"><?php echo WARRANT_STATUS_COLUMN_NAME['ws_dist'][$sCurrentLang]; ?></label>
+                            <select name="tg-2" id="tg-2" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo WARRANT_STATUS_COLUMN_NAME['distict-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aDistrict as $aRow) {
                                     if ($aRow['dist_id'] == $sSelectedDistrict) {
                                         ?>
-                                        <option value="<?php echo $aRow['dist_id']; ?>" selected><?php echo $aRow['dist_name']; ?></option>
+                                        <option value="<?php echo $aRow['dist_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['dist_name'] : $aRow['dist_name_mr']; ?></option>
                                         <?php
                                     } else {
                                         ?>
-                                        <option value="<?php echo $aRow['dist_id']; ?>"><?php echo $aRow['dist_name']; ?></option>
+                                        <option value="<?php echo $aRow['dist_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['dist_name'] : $aRow['dist_name_mr']; ?></option>
                                         <?php
                                     }
                                 } ?>
@@ -90,61 +129,74 @@ $aLaw = $dbConnect->getLaw();
                         </div>
                         
                         <div class="form-group col-md-4">
-                            <label for="ss_ps">Crime Police Station</label>
+                            <label for="ws_ps"><?php echo WARRANT_STATUS_COLUMN_NAME['ws_ps'][$sCurrentLang]; ?></label>
                             <?php if (!empty($sSelectedPoliceStation) && $sSelectedPoliceStation != '') { 
                                 ?>
-                                    <select name="ss_ps" id="ss_ps" data-rel="chosen" class="col-md-12" >    
+                                    <select name="ws_ps" id="ws_ps" data-rel="chosen" class="col-md-12" >    
                                 <?php
                             } else {?>
-                            <select name="ss_ps" id="ss_ps" data-rel="chosen" class="col-md-12" >
+                            <select name="ws_ps" id="ws_ps" data-rel="chosen" class="col-md-12" >
                                 <?php } ?>
-                                <option value="">Select</option>
+                                <option value=""><?php echo WARRANT_STATUS_COLUMN_NAME['ps-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aPoliceStation as $aRow) {
+                                    
                                     if ($aRow['ps_id'] == $sSelectedPoliceStation) {
                                         ?>
-                                        <option value="<?php echo $aRow['ps_id']; ?>" selected><?php echo $aRow['ps_name']; ?></option>
+                                        <option value="<?php echo $aRow['ps_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['ps_name'] : $aRow['ps_name_mr']; ?></option>
                                         <?php
                                     } else {
                                         ?>
-                                        <option value="<?php echo $aRow['ps_id']; ?>"><?php echo $aRow['ps_name']; ?></option>
+                                        <option value="<?php echo $aRow['ps_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['ps_name'] : $aRow['ps_name_mr']; ?></option>
                                         <?php
                                     }
                                 } ?>
                             </select>
                         </div>
+                        <div class="form-group col-md-4">
+                            <label for="ws_pre_balance"><?php echo WARRANT_STATUS_COLUMN_NAME['ws_pre_balance'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="ws_pre_balance" name="ws_pre_balance" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="ws_current"><?php echo WARRANT_STATUS_COLUMN_NAME['ws_current'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="ws_current" name="ws_current" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="ws_total"><?php echo WARRANT_STATUS_COLUMN_NAME['ws_total'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="ws_total" name="ws_total" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="ws_summoned"><?php echo WARRANT_STATUS_COLUMN_NAME['ws_summoned'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="ws_summoned" name="ws_summoned" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="ws_not_summoned"><?php echo WARRANT_STATUS_COLUMN_NAME['ws_not_summoned'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="ws_not_summoned" name="ws_not_summoned" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="ws_post"><?php echo WARRANT_STATUS_COLUMN_NAME['ws_post'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="ws_post" name="ws_post" placeholder="">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="ws_balance"><?php echo WARRANT_STATUS_COLUMN_NAME['ws_balance'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="ws_balance" name="ws_balance" placeholder="">
+                        </div>
+                        <!--
+                        <div class="form-group col-md-4">
+                            <label for="ws_per"><?php echo WARRANT_STATUS_COLUMN_NAME['ws_per'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="ws_per" name="ws_per" placeholder="">
+                        </div>
                         
                         <div class="form-group col-md-4">
-                            <label for="ss_pre_balance">Previous Balance</label>
-                            <input type="text" class="form-control" id="ss_pre_balance" name="ss_pre_balance" placeholder="">
+                            <label for="ws_per_balance"><?php echo WARRANT_STATUS_COLUMN_NAME['ws_per_balance'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="ws_per_balance" name="ws_per_balance" placeholder="">
                         </div>
+                        -->
                         <div class="form-group col-md-4">
-                            <label for="ss_current">New Summons</label>
-                            <input type="text" class="form-control" id="ss_current" name="ss_current" placeholder="">
+                            <label for="ws_reg_date"><?php echo WARRANT_STATUS_COLUMN_NAME['ws_reg_date'][$sCurrentLang]; ?></label>
+                            <input type="date" class="form-control" id="ws_reg_date" name="ws_reg_date" placeholder="">
                         </div>
-                        <div class="form-group col-md-4">
-                            <label for="ss_summoned">Summons Sent</label>
-                            <input type="text" class="form-control" id="ss_summoned" name="ss_summoned" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="ss_not_summoned">Summons Not Sent</label>
-                            <input type="text" class="form-control" id="ss_not_summoned" name="ss_not_summoned" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="ss_post">Summons Sent By Post</label>
-                            <input type="text" class="form-control" id="ss_post" name="ss_post" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="ss_balance">Balance</label>
-                            <input type="text" class="form-control" id="ss_balance" name="ss_balance" placeholder="">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="ss_reg_date">Date</label>
-                            <input type="date" class="form-control" id="ss_reg_date" name="ss_reg_date" placeholder="">
-                        </div>
-
                     </div>
-
                     <div class="col-lg-12 col-md-12">
                         <div class="box-content">
                             <input type="submit" class="btn btn-success">

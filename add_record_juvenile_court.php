@@ -1,4 +1,5 @@
 <?php
+
 $defaultLang = 'mr-IN';
 $sCurrentLang = $_COOKIE["lang"] ?? $defaultLang;
 if ($sCurrentLang == 'en-US') {
@@ -9,16 +10,14 @@ if ($sCurrentLang == 'en-US') {
 require_once 'common-db-function.php';
 $dbConnect = new commonDbFunction();
 $sUserID = 1;
-//$aCrimeList = $dbConnect->getCrimeList();
 $aState = $dbConnect->getState();
 $sSelectedState = 1;
 $sSelectedDistrict = 3;
 $sSelectedPoliceStation = '';
 $aDistrict = $dbConnect->getDistrict($sSelectedState);
 $aPoliceStation = $dbConnect->getPoliceStation($sSelectedState, $sSelectedDistrict);
-
-$aLaw = $dbConnect->getLaw();
-
+//echo "<pre/>";print_r($aPoliceStation);exit;
+//$aLaw = $dbConnect->getLaw();
 //echo "<pre/>";
 //print_r($aState);
 ?>
@@ -27,19 +26,60 @@ $aLaw = $dbConnect->getLaw();
 <div>
     <ul class="breadcrumb">
         <li>
-            <a href="/">Home</a>
+            <a href="/"><?php echo JUVENILE_COURT_COLUMN_NAME['hm'][$sCurrentLang]; ?></a>
         </li>
         <li>
-            <a href="/">Add Juvenile Court Record Entry Form</a>
+            <a href="/"><?php echo JUVENILE_COURT_COLUMN_NAME['bc-a'][$sCurrentLang]; ?></a>
         </li>
     </ul>
 </div>
 <div class=" row">
     <!-------- New Code Starts Here ----->
+    
+    <?php if(isset($oMessage) && !empty($oMessage)) {?>
+    <div class="box col-md-12">
+        <div class="box-inner">
+            <div class="box-header well">
+                <h2><i class="glyphicon glyphicon-bullhorn"></i> <?php echo JUVENILE_COURT_COLUMN_NAME['al'][$sCurrentLang]; ?></h2>
+
+                <div class="box-icon">
+                    <a href="#" class="btn btn-setting btn-round btn-default"><i
+                            class="glyphicon glyphicon-cog"></i></a>
+                    <a href="#" class="btn btn-minimize btn-round btn-default"><i
+                            class="glyphicon glyphicon-chevron-up"></i></a>
+                    <a href="#" class="btn btn-close btn-round btn-default"><i
+                            class="glyphicon glyphicon-remove"></i></a>
+                </div>
+            </div>
+            <div class="box-content alerts">
+                <?php 
+                if(isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'error') {
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                <div class="alert alert-danger">
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <?php echo $aRow[$sCurrentLang]; ?>
+                </div>
+                <?php 
+                    }
+                } else if (isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'success') { 
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                    <div class="alert alert-success">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <?php echo $aRow[$sCurrentLang]; ?>
+                    </div>
+                    <?php 
+                    }
+                }  ?>
+            </div>
+        </div>
+    </div>
+    <?php }  ?>
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-user"></i> Juvenile Court Record Entry Form</h2>
+                <h2><i class="glyphicon glyphicon-user"></i> <?php echo JUVENILE_COURT_COLUMN_NAME['tl-a'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
@@ -48,41 +88,40 @@ $aLaw = $dbConnect->getLaw();
             <div class="box-content row">
                 <form id="frAddCrimRecord" role="form" action="process_record_juvenile_court.php" method="post" enctype="multipart/form-data">
                     <input type="hidden" id="userid" name="userid" value="<?php echo $sUserID; ?>">
-                    <div class="form-group col-md-12">
-                        <hr>
-                        <h4>Juvenile Court Record</h4>
-                        <hr>
-                    </div>
+                    <input type="hidden" id="fun" name="fun" value="add">
                     <div class="control-group">
                         <div class="form-group col-md-4">
-                            <label for="se_state">Crime State</label>
-                            <select name="se_state" id="se_state" data-rel="chosen" class="col-md-12" >
-                                <option value="">Select State</option>
+                            <label for="tg"><?php echo JUVENILE_COURT_COLUMN_NAME['jv_state'][$sCurrentLang]; ?></label>
+                            <input type="hidden" id="jv_state" name="jv_state" value="<?php echo $sSelectedState; ?>">
+                            <input type="hidden" id="jv_dist" name="jv_dist" value="<?php echo $sSelectedDistrict; ?>">
+                            <select name="tg" id="tg" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo JUVENILE_COURT_COLUMN_NAME['state-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aState as $aRow) { 
                                     if ($aRow['state_id'] == $sSelectedState) { ?>
-                                        <option value="<?php echo $aRow['state_id']; ?>" selected><?php echo $aRow['state_name']; ?></option>
+                                        
+                                        <option value="<?php echo $aRow['state_id']; ?>" selected ><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                     <?php
                                     } else {
                                     ?>
-                                    <option value="<?php echo $aRow['state_id']; ?>"><?php echo $aRow['state_name']; ?></option>
+                                    <option value="<?php echo $aRow['state_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['state_name'] : $aRow['state_name_mr']; ?></option>
                                 <?php } 
                                 }?>
                             </select>
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="se_dist">Crime District</label>
-                            <select name="se_dist" id="se_dist" data-rel="chosen" class="col-md-12" >
-                                <option value="">Select</option>
+                            <label for="tg-2"><?php echo JUVENILE_COURT_COLUMN_NAME['jv_dist'][$sCurrentLang]; ?></label>
+                            <select name="tg-2" id="tg-2" data-rel="chosen" class="col-md-12" disabled>
+                                <option value=""><?php echo JUVENILE_COURT_COLUMN_NAME['distict-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aDistrict as $aRow) {
                                     if ($aRow['dist_id'] == $sSelectedDistrict) {
                                         ?>
-                                        <option value="<?php echo $aRow['dist_id']; ?>" selected><?php echo $aRow['dist_name']; ?></option>
+                                        <option value="<?php echo $aRow['dist_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['dist_name'] : $aRow['dist_name_mr']; ?></option>
                                         <?php
                                     } else {
                                         ?>
-                                        <option value="<?php echo $aRow['dist_id']; ?>"><?php echo $aRow['dist_name']; ?></option>
+                                        <option value="<?php echo $aRow['dist_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['dist_name'] : $aRow['dist_name_mr']; ?></option>
                                         <?php
                                     }
                                 } ?>
@@ -90,57 +129,55 @@ $aLaw = $dbConnect->getLaw();
                         </div>
                         
                         <div class="form-group col-md-4">
-                            <label for="se_ps">Crime Police Station</label>
+                            <label for="jv_ps"><?php echo JUVENILE_COURT_COLUMN_NAME['jv_ps'][$sCurrentLang]; ?></label>
                             <?php if (!empty($sSelectedPoliceStation) && $sSelectedPoliceStation != '') { 
                                 ?>
-                                    <select name="se_ps" id="se_ps" data-rel="chosen" class="col-md-12" >    
+                                    <select name="jv_ps" id="jv_ps" data-rel="chosen" class="col-md-12" >    
                                 <?php
                             } else {?>
-                            <select name="se_ps" id="se_ps" data-rel="chosen" class="col-md-12" >
+                            <select name="jv_ps" id="jv_ps" data-rel="chosen" class="col-md-12" >
                                 <?php } ?>
-                                <option value="">Select</option>
+                                <option value=""><?php echo JUVENILE_COURT_COLUMN_NAME['ps-select'][$sCurrentLang]; ?></option>
                                 <?php
                                 foreach ( $aPoliceStation as $aRow) {
+                                    
                                     if ($aRow['ps_id'] == $sSelectedPoliceStation) {
                                         ?>
-                                        <option value="<?php echo $aRow['ps_id']; ?>" selected><?php echo $aRow['ps_name']; ?></option>
+                                        <option value="<?php echo $aRow['ps_id']; ?>" selected><?php echo ($sCurrentLang == 'en-US') ? $aRow['ps_name'] : $aRow['ps_name_mr']; ?></option>
                                         <?php
                                     } else {
                                         ?>
-                                        <option value="<?php echo $aRow['ps_id']; ?>"><?php echo $aRow['ps_name']; ?></option>
+                                        <option value="<?php echo $aRow['ps_id']; ?>"><?php echo ($sCurrentLang == 'en-US') ? $aRow['ps_name'] : $aRow['ps_name_mr']; ?></option>
                                         <?php
                                     }
                                 } ?>
                             </select>
                         </div>
-                        
                         <div class="form-group col-md-4">
-                            <label for="se_closed">Cases Closed Today</label>
-                            <input type="text" class="form-control" id="se_closed" name="se_closed" placeholder="">
+                            <label for="jv_closed"><?php echo JUVENILE_COURT_COLUMN_NAME['jv_closed'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="jv_closed" name="jv_closed" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="se_prof">Cases Proven Today</label>
-                            <input type="text" class="form-control" id="se_prof" name="se_prof" placeholder="">
+                            <label for="jv_prof"><?php echo JUVENILE_COURT_COLUMN_NAME['jv_prof'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="jv_prof" name="jv_prof" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="se_release">Cases Solved Today</label>
-                            <input type="text" class="form-control" id="se_release" name="se_release" placeholder="">
+                            <label for="jv_release"><?php echo JUVENILE_COURT_COLUMN_NAME['jv_release'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="jv_release" name="jv_release" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="se_compromis">Cases Settled Today</label>
-                            <input type="text" class="form-control" id="se_compromis" name="se_compromis" placeholder="">
+                            <label for="jv_compromis"><?php echo JUVENILE_COURT_COLUMN_NAME['jv_compromis'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="jv_compromis" name="jv_compromis" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="se_per">Percentage</label>
-                            <input type="text" class="form-control" id="se_per" name="se_per" placeholder="">
+                            <label for="jv_per"><?php echo JUVENILE_COURT_COLUMN_NAME['jv_per'][$sCurrentLang]; ?></label>
+                            <input type="text" class="form-control" id="jv_per" name="jv_per" placeholder="">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="se_reg_date">Date</label>
-                            <input type="date" class="form-control" id="se_reg_date" name="se_reg_date" placeholder="">
+                            <label for="jv_reg_date"><?php echo JUVENILE_COURT_COLUMN_NAME['jv_reg_date'][$sCurrentLang]; ?></label>
+                            <input type="date" class="form-control" id="jv_reg_date" name="jv_reg_date" placeholder="">
                         </div>
-
                     </div>
-
                     <div class="col-lg-12 col-md-12">
                         <div class="box-content">
                             <input type="submit" class="btn btn-success">

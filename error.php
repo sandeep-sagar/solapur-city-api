@@ -1,3 +1,9 @@
+<?php
+if (isset($_SERVER['HTTP_AUTH_TOKEN']) && !empty($_SERVER['HTTP_AUTH_TOKEN']) && $_SERVER['HTTP_AUTH_TOKEN'] == '7e4f9a2d1c3b8g5h6j0k2m4n7p9q1r') {
+    header("Location: index.php");
+    exit;
+} 
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -84,13 +90,6 @@
 <div class="clear"></div>
 <div class="content">
     The page your are looking for is not found.
-    <br>
-    <a href="index.html">Go Home</a>
-    or
-    <br>
-    <br>
-
-    <form>Search<br><input autofocus type="text" name="search"/></form>
 </div>
 </body>
 </html>

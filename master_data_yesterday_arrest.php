@@ -36,7 +36,7 @@ $aYear = $aPoliceStation = array();
 foreach ($aCrime as $aRowCr) {
     //print_r($aRowCr);
     if (!isset($aPoliceStation[$aRowCr['ps_name']])) {
-        $aPoliceStation[$aRowCr['ps_name']]['id'] = $aRowCr['yr_id'];
+        $aPoliceStation[$aRowCr['ps_name']]['id'] = $aRowCr['ps_id'];
         $aPoliceStation[$aRowCr['ps_name']]['en-US'] = $aRowCr['ps_name'];
         $aPoliceStation[$aRowCr['ps_name']]['mr-IN'] = $aRowCr['ps_name_mr'];
     } 

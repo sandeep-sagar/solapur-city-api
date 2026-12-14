@@ -1,4 +1,22 @@
-<?php
+<?php 
+if (isset($_REQUEST['sdate']) && !empty($_REQUEST['sdate']) )  {
+    $sDate = (trim($_REQUEST['sdate']));
+} else {
+    $sDate = date('Y-m-d');
+}
+
+if (isset($_REQUEST['edate']) && !empty($_REQUEST['edate']) )  {
+    $eDate = (trim($_REQUEST['edate']));
+} else {
+    $eDate = date('Y-m-d');
+}
+
+if (isset($_REQUEST['pstation']) && !empty($_REQUEST['pstation']) )  {
+    $pStation = (trim($_REQUEST['pstation']));
+} else {
+    $pStation = '';
+}
+
 $defaultLang = 'mr-IN';
 $sCurrentLang = $_COOKIE["lang"] ?? $defaultLang;
 if ($sCurrentLang == 'en-US') {
@@ -8,8 +26,7 @@ if ($sCurrentLang == 'en-US') {
 }
 require_once 'common-db-function.php';
 $dbConnect = new commonDbFunction();
-$aCrime = $dbConnect->getSesDataCMD();
-//$aCrime = $dbConnect->getCrimeData();
+$aCrime = $dbConnect->getSesDataCMD($sDate, $eDate, $pStation);
 //echo "<pre/>";
 //print_r($aCrime); 
 //exit;
@@ -17,19 +34,11 @@ $aYear = $aPoliceStation = array();
 
 foreach ($aCrime as $aRowCr) {
     //print_r($aRowCr);
-    $aYearTemp = $aPoliceStationTemp = array();
-    $aYearTemp = explode('-', $aRowCr['se_reg_date']);
-    if (!isset($aYear[$aYearTemp[0]])) {
-        $aYear[$aYearTemp[0]] = 0;
-    }
-    $aYear[$aYearTemp[0]]++;
-    
-   if (!isset($aPoliceStation[$aRowCr['ps_name']])) {
-        $aPoliceStation[$aRowCr['ps_name']] = 0;
-    }
-
-    $aPoliceStation[$aRowCr['ps_name']]++;
-   
+    if (!isset($aPoliceStation[$aRowCr['ps_name']])) {
+        $aPoliceStation[$aRowCr['ps_name']]['id'] = $aRowCr['se_ps'];
+        $aPoliceStation[$aRowCr['ps_name']]['en-US'] = $aRowCr['ps_name'];
+        $aPoliceStation[$aRowCr['ps_name']]['mr-IN'] = $aRowCr['ps_name_mr'];
+    } 
 }
 
 
@@ -39,48 +48,95 @@ foreach ($aCrime as $aRowCr) {
 <div>
     <ul class="breadcrumb">
         <li>
-            <a href="#">Home</a>
+            <a href="#"><?php echo SES_COURT_COLUMN_NAME['hm'][$sCurrentLang]; ?></a>
         </li>
         <li>
-            <a href="#">Session Court Master Data</a>
+            <a href="#"><?php echo SES_COURT_COLUMN_NAME['bc-m'][$sCurrentLang]; ?></a>
         </li>
     </ul>
 </div>
 <div class=" row">
     <!-------- New Code Starts Here ----->
+    <?php if(isset($oMessage) && !empty($oMessage)) {?>
+    <div class="box col-md-12">
+        <div class="box-inner">
+            <div class="box-header well">
+                <h2><i class="glyphicon glyphicon-bullhorn"></i> <?php echo SES_COURT_COLUMN_NAME['al'][$sCurrentLang]; ?></h2>
+
+                <div class="box-icon">
+                    <a href="#" class="btn btn-setting btn-round btn-default"><i
+                            class="glyphicon glyphicon-cog"></i></a>
+                    <a href="#" class="btn btn-minimize btn-round btn-default"><i
+                            class="glyphicon glyphicon-chevron-up"></i></a>
+                    <a href="#" class="btn btn-close btn-round btn-default"><i
+                            class="glyphicon glyphicon-remove"></i></a>
+                </div>
+            </div>
+            <div class="box-content alerts">
+                <?php 
+                if(isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'error') {
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                <div class="alert alert-danger">
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    <?php echo $aRow[$sCurrentLang]; ?>
+                </div>
+                <?php 
+                    }
+                } else if (isset($oMessage) && !empty($oMessage) && isset($oMessage->status) && $oMessage->status == 'success') { 
+                    foreach ($aErrorMessage as $aRow) {
+                    ?>
+                    <div class="alert alert-success">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <?php echo $aRow[$sCurrentLang]; ?>
+                    </div>
+                    <?php 
+                    }
+                }  ?>
+            </div>
+        </div>
+    </div>
+    <?php }  ?>
+    
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-filter"></i> Filter</h2>
+                <h2><i class="glyphicon glyphicon-filter"></i> <?php echo SES_COURT_COLUMN_NAME['fl'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
                 </div>
             </div>
             <div class="box-content row">
-                <div class="col-lg-4 col-md-4">
-                    <div class="box-content">
-                        <div class="col-md-12"> <h4>Year</h4></div>
-                        <?php if (isset($aYear) && !empty($aYear) && sizeof($aYear) > 0) {
-                            foreach($aYear as $sIndex => $sRowYear) {
-                            ?>
-                            <button class="btn btn-default button_mr"><?php echo $sIndex; ?></button>
-                        <?php
-                            }
-                        } ?>
-                        
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-4">
-                    <div class="box-content">
-                        <div class="col-md-12"> <h4>Police Station</h4></div>
-                        <?php if (isset($aPoliceStation) && !empty($aPoliceStation) && sizeof($aPoliceStation) > 0) {
-                            foreach($aPoliceStation as $sIndex => $sRowYear) {
-                            ?>
-                            <button class="btn btn-default button_mr"><?php echo $sIndex; ?></button>
-                        <?php
-                            }
-                        } ?>
+                <form id="frAddCrimRecord" role="form" action="master_data_session_court.php" method="post" enctype="multipart/form-data">
+                <div class="control-group">
+                    <div class="col-lg-12 col-md-12">
+                        <div class="box-content">
+                            <div class="form-group col-md-4">
+                                <label for="sdate"><h4><?php echo SES_COURT_COLUMN_NAME['fl-sd'][$sCurrentLang]; ?></h4></label>
+                                <input type="date" class="form-control" id="sdate" name="sdate" placeholder="" value="<?php echo $sDate; ?>">
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label for="edate"><h4><?php echo SES_COURT_COLUMN_NAME['fl-ed'][$sCurrentLang]; ?></h4></label>
+                                <input type="date" class="form-control" id="edate" name="edate" placeholder="" value="<?php echo $eDate; ?>">
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label for="pstation"><h4><?php echo SES_COURT_COLUMN_NAME['fl-ps'][$sCurrentLang]; ?></h4></label>
+                                <select name="pstation" id="pstation" data-rel="chosen" class="col-md-12" >
+                                <option value=""><?php echo SES_COURT_COLUMN_NAME['fl-aps'][$sCurrentLang]; ?></option>
+                                <?php if (isset($aPoliceStation) && !empty($aPoliceStation) && sizeof($aPoliceStation) > 0) {
+                                    foreach($aPoliceStation as $sIndex => $sRowYear) { 
+                                        if ($sRowYear['id'] == $pStation) { ?>
+                                            <option value="<?php echo $sRowYear['id']; ?>" selected><?php echo $sRowYear[$sCurrentLang];  ?></option>    
+                                        <?php } else { ?>
+                                        <option value="<?php echo $sRowYear['id']; ?>"><?php echo $sRowYear[$sCurrentLang];  ?></option>
+                                <?php
+                                        } 
+                                    } 
+                                }?>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="col-lg-12 col-md-12">
@@ -89,6 +145,7 @@ foreach ($aCrime as $aRowCr) {
                     <input type="reset" class="btn btn-default">
                     </div>
                 </div>
+                </form>
             </div>
         </div>
     </div>
@@ -99,8 +156,9 @@ foreach ($aCrime as $aRowCr) {
     <div class="box col-md-12">
         <div class="box-inner">
             <div class="box-header well" data-original-title="">
-                <h2><i class="glyphicon glyphicon-user"></i> Master Session Court Record</h2>
+                <h2><i class="glyphicon glyphicon-user"></i> <?php echo SES_COURT_COLUMN_NAME['tl-m'][$sCurrentLang]; ?></h2>
                 <div class="box-icon">
+                    <a href="download_csv.php?fun=se&sdate=<?php echo $sDate; ?>&edate=<?php echo $eDate; ?>&pstation=<?php echo $pStation; ?>" class="btn btn-setting btn-round btn-default"><i class="glyphicon glyphicon-download-alt"></i></a>
                     <a href="#" class="btn btn-minimize btn-round btn-default"><i class="glyphicon glyphicon-chevron-up"></i></a>
                     <a href="#" class="btn btn-close btn-round btn-default"><i class="glyphicon glyphicon-remove"></i></a>
                 </div>
@@ -110,12 +168,13 @@ foreach ($aCrime as $aRowCr) {
                     <table class="table table-striped table-bordered bootstrap-datatable datatable responsive">
                         <thead>
                         <tr>
-                            <th>Date</th>
-                            <th>Police Station</th>
-                            <th>Cases Closed Today</th>
-                            <th>Cases Proven Today</th>
-                            <th>Cases Solved Today</th>
-                            <th>Cases Settled Today</th>
+                            <th><?php echo SES_COURT_COLUMN_NAME['se_reg_date'][$sCurrentLang]; ?></th>
+                            <th><?php echo SES_COURT_COLUMN_NAME['se_ps'][$sCurrentLang]; ?></th>
+                            <th><?php echo SES_COURT_COLUMN_NAME['se_closed'][$sCurrentLang]; ?></th>
+                            <th><?php echo SES_COURT_COLUMN_NAME['se_prof'][$sCurrentLang]; ?></th>
+                            <th><?php echo SES_COURT_COLUMN_NAME['se_release'][$sCurrentLang]; ?></th>
+                            <th><?php echo SES_COURT_COLUMN_NAME['se_compromis'][$sCurrentLang]; ?></th>
+                            
                         </tr>
                         </thead>
                         <tbody>
@@ -127,12 +186,10 @@ foreach ($aCrime as $aRowCr) {
                             ?>
                            <tr role="row">
                                <td class="center">
-                                   <a href="view_session_court_data.php?id=<?php echo $row['se_id']; ?>">
-                                       <?php echo $row['se_reg_date']; ?>
-                                   </a>
+                                   <span ><?php echo $row['se_reg_date']; ?></span>
                                </td>
                                <td class="center">
-                                   <span > <?php echo $row['ps_name']; ?> </span>
+                                   <span > <?php echo ($sCurrentLang == 'en-US') ? $row['ps_name'] : $row['ps_name_mr']; ?> </span>
                                </td>
                                <td class="center">
                                    <span > <?php echo $row['se_closed']; ?> </span>
@@ -146,18 +203,14 @@ foreach ($aCrime as $aRowCr) {
                                <td class="center">
                                    <span > <?php echo $row['se_compromis']; ?> </span>
                                </td>
-                               
                                <td class="center">
-                                   <a href="edit_session_court_record.php?id=<?php echo $row['se_id'] ?>" class="btn btn-info">
+                                   <a href="edit_session_court.php?id=<?php echo base64_encode($row['se_id']); ?>" class="btn btn-info">
                                        <i class="glyphicon glyphicon-edit icon-white"></i>
-                                       
                                    </a>
-                                   <a href="edit_session_court_record.php?id=<?php echo $row['se_id'] ?>" class="btn btn-warning  btn-setting" >
+                                   <a href="#" class="btn btn-warning  btn-setting" onClick="deleteRow(<?php echo $row['se_id'];?>)">
                                        <i class="glyphicon glyphicon-trash icon-white"></i>
-                                       
                                    </a>
                                </td>
-
                            </tr>
 
                             <?php
@@ -174,3 +227,11 @@ foreach ($aCrime as $aRowCr) {
 <?php
 require_once 'footer.php';
 ?>
+<script>
+    function deleteRow(id) {
+        if (!confirm('Are you sure you want to delete this record?')) {
+            return;
+        }
+        window.location.href = "process_record_session_court.php?fun=del&id=" + id;
+    }
+</script>
